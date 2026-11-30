@@ -3,9 +3,10 @@
 Source: [cuirank.me](https://www.cuirank.me/) — collected 1 December 2026.
 All ratings are out of 5.0, as shown on CUIRank. "Would Retake" is the share of reviewers who said they would take the teacher again.
 
-Coverage: 26 names in the teacher list, after merging duplicates. 24 were found on CUIRank (22 with ratings, 2 with a profile but no reviews yet) and 2 were not found.
+Coverage: 26 names in the teacher list, after merging duplicates. 25 were found on CUIRank (23 with ratings, 2 with a profile but no reviews yet) and 1 was not found.
 
-- **Not found on CUIRank:** Ms. Saadia Maryam (CSC270) and Dr. Shagufta Yasmin (MTH104). No profile could be found for either, after searching and trying several profile URLs.
+- **Not found on CUIRank:** Ms. Saadia Maryam (CSC270). No profile could be found for her, after searching and trying several profile URLs.
+- **Correction 1 Dec 2026:** Dr. Shagufta Yasmin was first listed here as not found — that was wrong. Her CUIRank name is spelled "Dr. Shagufta Yasmeen", profile https://www.cuirank.me/professors/dr-shagufta-yasmeen, and she is rated 5.0/5.0 from 2 reviews. The earlier search tried "Yasmin" spellings and "shagufta-yasmeen" without the "dr-" prefix, but never the exact slug "dr-shagufta-yasmeen".
 - **Profile exists, no reviews yet:** Dr. Bilal Tariq Malik (EEE240) and Lailma Javed (CSC291) — both show "Awaiting First Review".
 - **Duplicates merged:** "Atique Ahmed Zafar" / "Mr. Atique Ahmed Zafar" are one person (CUIRank: Mr. Atique Ahmad Zafar). "Mohammad Harris" / "Mr. Muhammad Haris" are one person (CUIRank: Mr. Muhammad Haris).
 - **Screenshots:** the browser viewed every profile page, but this environment does not save those screenshots as downloadable files, so no screenshot files are attached here. Each teacher's profile link below opens the page directly.
@@ -19,7 +20,7 @@ Coverage: 26 names in the teacher list, after merging duplicates. 24 were found 
 | CSC270 Database Systems | Mr. Muhammad Haris — 4.8/5.0 (4 reviews) and Dr. Nusrat Shaheen — 4.8/5.0 (2 reviews) |
 | EEE240 Digital Logic Design | Dr. Ahmad Naseem Alvi — 4.8/5.0 (2 reviews), then Dr. Muhammad Rizwan Azam — 4.7/5.0 (3 reviews) |
 | CSC291 Software Engineering | Dr. Javed Iqbal — 4.5/5.0 (3 reviews) |
-| MTH104 Calculus and Analytic Geometry | Dr. Sajjad Khan — 5.0/5.0 (6 reviews) and Dr. Fawad Ali — 5.0/5.0 (2 reviews) |
+| MTH104 Calculus and Analytic Geometry | Dr. Sajjad Khan — 5.0/5.0 (6 reviews), Dr. Fawad Ali — 5.0/5.0 (2 reviews), and Dr. Shagufta Yasmeen — 5.0/5.0 (2 reviews) |
 | CSC232 Information Security | Ms. Haseena Kainat — 4.5/5.0 (8 reviews) |
 
 Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker evidence than a 4.8 from 4 reviews or a 3.8 from 9 reviews.
@@ -234,9 +235,17 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 
 ## MTH104 — Calculus and Analytic Geometry
 
-### Dr. Shagufta Yasmin — not found
+### Dr. Shagufta Yasmeen — 5.0/5.0
 
-- No profile found on CUIRank. Searching "Shagufta Yasmin" and "Shagufta" returned 0 results, and several profile URL spellings returned 404.
+- Profile: https://www.cuirank.me/professors/dr-shagufta-yasmeen
+- Reviews: 2 | Would Retake: 100%
+- Criteria: Teaching quality 5.0, Grading fairness 5.0, Accessibility 5.0, Workload 5.0
+- Score distribution: 5★ 2, 4★ 0, 3★ 0, 2★ 0, 1★ 0
+- Attendance: no attendance section shown on the profile
+- Department: Mathematics | Assistant Professor | shagufta_yasmeen@comsats.edu.pk
+- Courses on profile: no separate courses list shown; the two reviews are for Discrete Mathematics (11 Sept 2026) and Pre-Calculus II (2 Sept 2026)
+- Student feedback (summary): Both reviews 5/5. Reviewers describe her as kind, caring and pleasant in tone, explaining complicated concepts very clearly, and marking fairly.
+- Note: listed as "Dr. Shagufta Yasmin" in the teacher list; CUIRank spells her name "Yasmeen".
 
 ### Dr. Zahid Ahmad — 5.0/5.0
 
@@ -331,6 +340,7 @@ Sorted by overall rating, highest first. "—" means no rating yet.
 |---|---|---:|---:|---:|
 | Dr. Sajjad Khan | MTH104 | 5.0 | 6 | 100% |
 | Dr. Fawad Ali | MTH104 | 5.0 | 2 | 100% |
+| Dr. Shagufta Yasmeen | MTH104 | 5.0 | 2 | 100% |
 | Dr. Zahid Ahmad | MTH104 | 5.0 | 1 | 100% |
 | Mr. Muhammad Haris | CSC270 | 4.8 | 4 | 100% |
 | Dr. Nusrat Shaheen | CSC270 | 4.8 | 2 | 100% |
@@ -354,6 +364,5 @@ Sorted by overall rating, highest first. "—" means no rating yet.
 | Dr. Bilal Tariq Malik | EEE240 | — | 0 | — |
 | Lailma Javed | CSC291 | — | 0 | — |
 | Ms. Saadia Maryam | CSC270 | not found | — | — |
-| Dr. Shagufta Yasmin | MTH104 | not found | — | — |
 
 *Source: cuirank.me, 1 December 2026. Ratings change as new reviews are added — check the profile links above for the latest numbers.*
