@@ -10,6 +10,7 @@ Coverage: 26 names in the teacher list, after merging duplicates. 25 were found 
 - **Profile exists, no reviews yet:** Dr. Bilal Tariq Malik (EEE240) and Lailma Javed (CSC291) — both show "Awaiting First Review".
 - **Duplicates merged:** "Atique Ahmed Zafar" / "Mr. Atique Ahmed Zafar" are one person (CUIRank: Mr. Atique Ahmad Zafar). "Mohammad Harris" / "Mr. Muhammad Haris" are one person (CUIRank: Mr. Muhammad Haris).
 - **Screenshots:** the browser viewed every profile page, but this environment does not save those screenshots as downloadable files, so no screenshot files are attached here. Each teacher's profile link below opens the page directly.
+- **Courses:** CUIRank lists courses exactly as students typed them, so the same course often appears several times — with its code, in short form, or as just the first half of the name. In this file each distinct course is listed once only, under its full name (with its code where known). Spelling variants in names (e.g. Yasmin/Yasmeen, Ahmad/Ahmed) and titles (Dr./Mr./Ms., or no title) are treated as the same person when the full name matches.
 - **How CUIRank works:** each profile shows an overall rating, "% Would Retake", number of reviews, a criteria breakdown (Teaching quality, Grading fairness, Accessibility, Workload — each out of 5.0), a 5★–1★ score distribution, attendance votes where present, a list of courses, and student reviews. There is no tags section on the site. Note the site's own search is unreliable — several profiles were only reached through their direct URLs.
 
 ## At a glance — best rated per course
@@ -37,7 +38,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 3, 4★ 0, 3★ 3, 2★ 4, 1★ 6
 - Attendance: Moderate — 1 vote (100%)
 - Department: Computer Science | Associate Professor | inayat@comsats.edu.pk
-- Courses on profile: CSC211 Data Structures, Data Structures, Data Structures and Algorithms, DSA
+- Courses: Data Structures (CSC211)
 - Student feedback (summary): Mostly negative. Students say he mostly reads slides, covers linked lists well but little else, and is seen as harsh in marking. A few reviewers praise him highly.
 
 ### Mr. Zahid Anwar — 2.2/5.0
@@ -48,7 +49,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 0, 4★ 1, 3★ 3, 2★ 2, 1★ 3
 - Attendance: Strict 1 (33%), Flexible 1 (33%), Doesn't usually take attendance 1 (33%)
 - Department: Computer Science | Lecturer | zahid.anwar@comsats.edu.pk
-- Courses on profile: CSC211-Data Structures, Data Structures, DSA, ICT
+- Courses: Data Structures (CSC211), ICT
 - Student feedback (summary): Mostly very negative. Complaints focus on marking seen as random or unfair, favouritism, and teaching limited to linked lists. One note says he is lenient with repeaters.
 
 ### Mr. Atique Ahmad Zafar — 3.8/5.0
@@ -59,7 +60,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 3, 4★ 3, 3★ 3, 2★ 0, 1★ 0
 - Attendance: no attendance votes shown
 - Department: Computer Science | Lecturer | no email shown on profile
-- Courses on profile: CSE 305, Data Structure(s), Object Oriented Programming, Software Engineering Concepts
+- Courses: Data Structures, Object-Oriented Programming, Software Engineering Concepts, CSE 305
 - Student feedback (summary): Mixed. Praised for clear concepts, kindness and lenient marking with easy quizzes. Criticised for spending class time on moral/religious lectures instead of the subject, biased grading and hard lab vivas.
 - Note: CUIRank spells the name "Ahmad", not "Ahmed". The two entries in the teacher list are the same person.
 
@@ -71,7 +72,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 2, 4★ 2, 3★ 0, 2★ 0, 1★ 1
 - Attendance: no attendance votes shown
 - Department: Computer Science | Assistant Professor | samera.batool@comsats.edu.pk
-- Courses on profile: Calculus, Data Structures, Data Structures and Algorithms
+- Courses: Calculus, Data Structures
 - Student feedback (summary): Very mixed. Some reviewers rate her as an excellent, easy-GPA teacher; others say she does not teach well and marks poorly.
 
 ---
@@ -86,7 +87,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 3, 4★ 1, 3★ 5, 2★ 2, 1★ 1
 - Attendance: no attendance votes shown
 - Department: Computer Science | Assistant Professor | rubina_adnan@comsats.edu.pk
-- Courses on profile: CSC270 Database Systems, Database Management System, Database, Database Systems, DBMS, Database Management Systems
+- Courses: Database Systems (CSC270)
 - Student feedback (summary): Mixed. Described as polite, cooperative and fair in marking, with an easy GPA, but also as someone who reads slides rather than teaching, with random marking and outdated lectures.
 
 ### Mr. Muhammad Haris — 4.8/5.0
@@ -97,7 +98,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 3, 4★ 1, 3★ 0, 2★ 0, 1★ 0
 - Attendance: no attendance votes shown
 - Department: Computer Science | Lecturer | m.haris@comsats.edu.pk
-- Courses on profile: Database, Database Management
+- Courses: Database Systems
 - Student feedback (summary): All very positive. Reviewers praise his teaching, call him lenient and easy-going, and describe him as a great teacher.
 - Note: "Mohammad Harris" in the teacher list is the same person; there is no separate profile under that spelling.
 
@@ -113,7 +114,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 2, 4★ 0, 3★ 0, 2★ 0, 1★ 0
 - Attendance: no attendance votes shown
 - Department: Computer Science | Assistant Professor | nusrat_shaheen@comsats.edu.pk
-- Courses on profile: Database systems, Data Warehouse
+- Courses: Database Systems, Data Warehouse
 - Student feedback (summary): Both reviews very positive — described as the best teacher, cooperative and supportive.
 
 ---
@@ -128,7 +129,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 1, 4★ 2, 3★ 0, 2★ 3, 1★ 1
 - Attendance: Flexible 1 (50%), Doesn't usually take attendance 1 (50%)
 - Department: Electrical Engineering | Assistant Professor | tahirkhan@comsats.edu.pk
-- Courses on profile: Fundamentals of DLD, Digital Logic Design, DLD, Signals & Systems, ECA 1
+- Courses: Fundamentals of Digital Logic Design (DLD), Signals & Systems, ECA 1
 - Student feedback (summary): Mostly negative. Seniors advise against picking him; reviewers cite very difficult exams and poor delivery of the material. Some note fair marking if you study and leniency in class.
 - Note: listed as "Tahir Khan" in the teacher list; CUIRank lists him as Mr. Muhammad Tahir Khan.
 
@@ -140,7 +141,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 2, 4★ 1, 3★ 0, 2★ 0, 1★ 0
 - Attendance: no attendance votes shown
 - Department: Electrical Engineering | Assistant Professor | rizwan.azam@comsats.edu.pk
-- Courses on profile: Digital Logic Design, DLD, EEE241-DIGITAL LOGIC DESIGN
+- Courses: Digital Logic Design
 - Student feedback (summary): Mostly positive — explains everything very well and in detail, and is described as cooperative. One review raises a concern about how he treats female students.
 - Note: listed as "Dr. Rizwan Azam" in the teacher list.
 
@@ -152,7 +153,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 2, 4★ 0, 3★ 0, 2★ 0, 1★ 0
 - Attendance: Flexible 1 (100%)
 - Department: Electrical Engineering | Professor | no email shown on profile
-- Courses on profile: DLD, ECA 1
+- Courses: Digital Logic Design (DLD), ECA 1
 - Student feedback (summary): Both reviews very positive — highly recommended, and praised as the best teacher for explaining the course.
 - Note: CUIRank spells the name "Ahmad", not "Ahmed".
 
@@ -164,7 +165,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 2, 4★ 1, 3★ 1, 2★ 0, 1★ 3
 - Attendance: Moderate 1 (50%), Flexible 1 (50%)
 - Department: Computer Engineering | Assistant Professor | bilal_qasim@comsats.edu.pk
-- Courses on profile: Computer Organization and Assembly Language, CSC325 COAL, Digital Logic Design, Signals
+- Courses: Computer Organization and Assembly Language (CSC325, COAL), Digital Logic Design, Signals
 - Student feedback (summary): Very mixed. Some say he can seem strict but is polite and flexible, with excellent teaching methods; others describe him as unprofessional and biased, with too many hard assignments.
 
 ### Mr. Ch. Afaq ur Rahman — 4.0/5.0
@@ -175,7 +176,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 0, 4★ 1, 3★ 0, 2★ 0, 1★ 0
 - Attendance: no attendance votes shown
 - Department: Electrical Engineering | Assistant Professor | afaqurrahman@comsats.edu.pk
-- Courses on profile: Fundamentals of Digital Logic Design
+- Courses: Fundamentals of Digital Logic Design (DLD)
 - Student feedback (summary): Single review — quizzes and assignments are announced in advance, and work is done in groups, so the reviewer advises choosing your group carefully.
 - Note: listed as "Ch Afaq" in the teacher list.
 
@@ -193,7 +194,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 1, 4★ 0, 3★ 1, 2★ 2, 1★ 1
 - Attendance: Flexible 1 (100%)
 - Department: Electrical Engineering | Assistant Professor | engr.ali@comsats.edu.pk
-- Courses on profile: dld, DLD, Fundamentals of DLD
+- Courses: Fundamentals of Digital Logic Design (DLD)
 - Student feedback (summary): Very mixed. One reviewer calls him the best teacher and very humble; others describe him as very strict, poor at teaching and very strict in marking.
 
 ---
@@ -208,7 +209,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 0, 4★ 3, 3★ 2, 2★ 8, 1★ 5
 - Attendance: Strict 3 (100%)
 - Department: Computer Science | Assistant Professor | anwar_shaukat@comsats.edu.pk
-- Courses on profile: Software Engineering, Software Engineering Concepts, Professional Practices, SE
+- Courses: Software Engineering, Professional Practices
 - Student feedback (summary): Overwhelmingly negative — the most-reviewed teacher in this list. Reviewers say he reads slides, marks unfairly or by mood, sets many presentations, and is rude or temperamental. A few say marking is fair if you know what he wants.
 - Note: listed as "Mr. Anwar Shaukat" in the teacher list.
 
@@ -227,7 +228,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 1, 4★ 2, 3★ 0, 2★ 0, 1★ 0
 - Attendance: no attendance votes shown
 - Department: Computer Science | Tenured Associate Professor | javediqbal@comsats.edu.pk
-- Courses on profile: Machine Learning Fundamentals, Machine learning, Software engineering concepts
+- Courses: Machine Learning, Software Engineering Concepts
 - Student feedback (summary): All positive — good teaching, cooperative, friendly and easy-going, and does not trouble students.
 - Note: the site's own search returned 0 results for "Javed" — he was found through the direct profile URL.
 
@@ -243,7 +244,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 2, 4★ 0, 3★ 0, 2★ 0, 1★ 0
 - Attendance: no attendance section shown on the profile
 - Department: Mathematics | Assistant Professor | shagufta_yasmeen@comsats.edu.pk
-- Courses on profile: no separate courses list shown; the two reviews are for Discrete Mathematics (11 Sept 2026) and Pre-Calculus II (2 Sept 2026)
+- Courses: Discrete Mathematics, Pre-Calculus II (from the two reviews; no separate courses list shown)
 - Student feedback (summary): Both reviews 5/5. Reviewers describe her as kind, caring and pleasant in tone, explaining complicated concepts very clearly, and marking fairly.
 - Note: listed as "Dr. Shagufta Yasmin" in the teacher list; CUIRank spells her name "Yasmeen".
 
@@ -255,7 +256,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 1, 4★ 0, 3★ 0, 2★ 0, 1★ 0
 - Attendance: Strict 1 (100%)
 - Department: Mathematics | Tenured Professor | zahid.ahmad@comsats.edu.pk
-- Courses on profile: MTH105 Multivariable Calculus
+- Courses: Multivariable Calculus (MTH105)
 - Student feedback (summary): Single review — very strict on class discipline, and students cannot come late.
 - Note: listed as "Prof. Dr. Zahid Ahmad" in the teacher list; CUIRank lists him as Dr. Zahid Ahmad.
 
@@ -267,7 +268,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 1, 4★ 0, 3★ 0, 2★ 1, 1★ 0
 - Attendance: no attendance votes shown
 - Department: Mathematics | Tenured Professor | shumaila_javeed@comsats.edu.pk
-- Courses on profile: CAG, Calculus and analytical geometry
+- Courses: Calculus and Analytic Geometry (CAG)
 - Student feedback (summary): Split. One review rates her highly, calling her teaching fine and her marking cooperative; the other rates her low, claiming marks were deducted for inattentiveness despite correct answers.
 - Note: listed as "Prof. Dr. Shumaila Javeed" in the teacher list.
 
@@ -279,7 +280,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 6, 4★ 0, 3★ 0, 2★ 0, 1★ 0
 - Attendance: Flexible 1 (100%)
 - Department: Mathematics | Assistant Professor | sajjad.khan@comsats.edu.pk
-- Courses on profile: Pre Calculus I, Pre Calculus II, Pre calculus, Calculas (as spelled on the site), MTH103 Exploring Quantitative skills
+- Courses: Pre-Calculus I, Pre-Calculus II, Exploring Quantitative Skills (MTH103)
 - Student feedback (summary): All glowing — described as the best teacher, with fair and lenient marking, jokes and a fun class. One note says his accent and monotone voice can be hard to understand.
 
 ### Dr. Fawad Ali — 5.0/5.0
@@ -290,7 +291,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 2, 4★ 0, 3★ 0, 2★ 0, 1★ 0
 - Attendance: Moderate 1 (50%), Flexible 1 (50%)
 - Department: Mathematics | Assistant Professor | fawad.ali@comsats.edu.pk
-- Courses on profile: CAG, Calculus
+- Courses: Calculus and Analytic Geometry (CAG)
 - Student feedback (summary): Both reviews 5/5 — described as a great, amazing teacher who comes recommended.
 
 ### Dr. Zahoor Shah — 1.3/5.0
@@ -301,7 +302,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 0, 4★ 0, 3★ 0, 2★ 0, 1★ 1
 - Attendance: no attendance votes shown
 - Department: Mathematics | Assistant Professor | zahoorshah@comsats.edu.pk
-- Courses on profile: "Ordinary Differentail" (as spelled on the site)
+- Courses: Ordinary Differential Equations ("Ordinary Differentail" as spelled on the site)
 - Student feedback (summary): Single review — unfair marking, rude in class, and a tough paper.
 
 ---
@@ -316,7 +317,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 6, 4★ 1, 3★ 1, 2★ 0, 1★ 0
 - Attendance: Moderate 2 (100%)
 - Department: Computer Science | Lecturer | haseena.kainat@comsats.edu.pk
-- Courses on profile: CSC-232 Information Security, CSC241 OOP, Information Security, Information Security and OOP, OOP
+- Courses: Information Security (CSC232), Object-Oriented Programming (CSC241)
 - Student feedback (summary): Mostly very positive — sweet and smiling, lenient marking, and highly praised. A couple of negatives: reads slides, missed marking an assignment, and one unfair-marking complaint.
 
 ### Dr. Tehsin Kanwal — 3.6/5.0
@@ -327,7 +328,7 @@ Treat small review counts with caution: a 5.0 from 1–2 reviews is much weaker 
 - Score distribution: 5★ 1, 4★ 1, 3★ 2, 2★ 0, 1★ 0
 - Attendance: Moderate 1 (100%)
 - Department: Computer Science | Assistant Professor | no email shown on profile
-- Courses on profile: Information Security, Digital forensics, "Is"
+- Courses: Information Security, Digital Forensics
 - Student feedback (summary): Mixed — marking described as average or random, strict in quizzes and assignments, and not strong at teaching; but lenient in paper marking and cooperative.
 
 ---
