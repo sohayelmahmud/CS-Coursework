@@ -29,24 +29,26 @@ public class Main {
         }
 
         int choice = 0;
-        while (choice != 16) {
+        while (choice != 18) {
             System.out.println("\n=== Hospital Management System ===");
             System.out.println("1. Add Doctor");
             System.out.println("2. View All Doctors");
             System.out.println("3. Search Doctor");
             System.out.println("4. Remove Doctor");
-            System.out.println("5. Add Patient");
-            System.out.println("6. View All Patients");
-            System.out.println("7. Search Patient");
-            System.out.println("8. Remove Patient");
-            System.out.println("9. Create Ward");
-            System.out.println("10. View All Wards");
-            System.out.println("11. Admit Patient to Ward");
-            System.out.println("12. Discharge Patient from Ward");
-            System.out.println("13. Search Patients by Illness");
-            System.out.println("14. View Emergency Patients");
-            System.out.println("15. View Hospital Summary");
-            System.out.println("16. Save & Exit");
+            System.out.println("5. Update Doctor");
+            System.out.println("6. Add Patient");
+            System.out.println("7. View All Patients");
+            System.out.println("8. Search Patient");
+            System.out.println("9. Remove Patient");
+            System.out.println("10. Update Patient");
+            System.out.println("11. Create Ward");
+            System.out.println("12. View All Wards");
+            System.out.println("13. Admit Patient to Ward");
+            System.out.println("14. Discharge Patient from Ward");
+            System.out.println("15. View Patients in Ward");
+            System.out.println("16. Search Patients by Illness");
+            System.out.println("17. View Emergency Patients");
+            System.out.println("18. Save & Exit");
             choice = readInt(sc, "Enter choice: ");
 
             try {
@@ -79,6 +81,17 @@ public class Main {
                         break;
 
                     case 5:
+                        System.out.print("Enter Doctor ID to update: ");
+                        String updateDId = sc.nextLine();
+                        System.out.print("New Name: ");
+                        String newDName = sc.nextLine();
+                        System.out.print("New Specialization: ");
+                        String newSpec = sc.nextLine();
+                        boolean dUpdated = hospital.updateDoctor(updateDId, newDName, newSpec);
+                        System.out.println(dUpdated ? "Doctor updated." : "Doctor not found.");
+                        break;
+
+                    case 6:
                         int type = readInt(sc, "Patient Type (1 = Regular, 2 = Emergency): ");
                         System.out.print("Patient ID: ");
                         String pId = sc.nextLine();
@@ -100,23 +113,35 @@ public class Main {
                         System.out.println("Patient added.");
                         break;
 
-                    case 6:
+                    case 7:
                         hospital.displayAllPatients();
                         break;
 
-                    case 7:
+                    case 8:
                         System.out.print("Enter Patient ID: ");
                         Patient p = hospital.searchPatient(sc.nextLine());
                         System.out.println(p != null ? p : "Patient not found.");
                         break;
 
-                    case 8:
+                    case 9:
                         System.out.print("Enter Patient ID to remove: ");
                         boolean pRemoved = hospital.removePatient(sc.nextLine());
                         System.out.println(pRemoved ? "Patient removed." : "Patient not found.");
                         break;
 
-                    case 9:
+                    case 10:
+                        System.out.print("Enter Patient ID to update: ");
+                        String updatePId = sc.nextLine();
+                        System.out.print("New Name: ");
+                        String newPName = sc.nextLine();
+                        int newAge = readInt(sc, "New Age: ");
+                        System.out.print("New Illness: ");
+                        String newIllness = sc.nextLine();
+                        boolean pUpdated = hospital.updatePatient(updatePId, newPName, newAge, newIllness);
+                        System.out.println(pUpdated ? "Patient updated." : "Patient not found.");
+                        break;
+
+                    case 11:
                         int wNum = readInt(sc, "Ward Number: ");
                         System.out.print("Supervising Doctor ID: ");
                         String supDocId = sc.nextLine();
@@ -124,11 +149,11 @@ public class Main {
                         System.out.println("Ward created.");
                         break;
 
-                    case 10:
+                    case 12:
                         hospital.displayAllWards();
                         break;
 
-                    case 11:
+                    case 13:
                         int admitWard = readInt(sc, "Ward Number: ");
                         System.out.print("Patient ID: ");
                         String admitPid = sc.nextLine();
@@ -136,7 +161,7 @@ public class Main {
                         System.out.println("Patient admitted.");
                         break;
 
-                    case 12:
+                    case 14:
                         int disWard = readInt(sc, "Ward Number: ");
                         System.out.print("Patient ID: ");
                         String disPid = sc.nextLine();
@@ -144,20 +169,30 @@ public class Main {
                         System.out.println(discharged ? "Patient discharged." : "Patient not found in this ward.");
                         break;
 
-                    case 13:
+                    case 15:
+                        int viewWard = readInt(sc, "Ward Number: ");
+                        Ward ward = hospital.findWard(viewWard);
+                        if (ward == null) {
+                            System.out.println("Ward not found.");
+                        } else if (ward.getAdmittedPatients().isEmpty()) {
+                            System.out.println("No patients admitted in this ward.");
+                        } else {
+                            for (Patient admitted : ward.getAdmittedPatients()) {
+                                System.out.println(admitted);
+                            }
+                        }
+                        break;
+
+                    case 16:
                         System.out.print("Enter Illness: ");
                         hospital.searchPatientsByIllness(sc.nextLine());
                         break;
 
-                    case 14:
+                    case 17:
                         hospital.displayEmergencyPatients();
                         break;
 
-                    case 15:
-                        hospital.displaySummary();
-                        break;
-
-                    case 16:
+                    case 18:
                         hospital.saveAllData();
                         System.out.println("Data saved. Exiting...");
                         break;

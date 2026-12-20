@@ -9,6 +9,9 @@ public class Ward {
     private List<Patient> admittedPatients;
 
     public Ward(int wardNumber, Doctor supervisingDoctor) {
+        if (wardNumber <= 0) {
+            throw new IllegalArgumentException("Ward number must be positive.");
+        }
         if (supervisingDoctor == null) {
             throw new IllegalArgumentException("A ward must have a supervising doctor.");
         }

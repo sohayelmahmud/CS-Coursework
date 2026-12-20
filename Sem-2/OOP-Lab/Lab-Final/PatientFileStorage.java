@@ -35,10 +35,7 @@ public class PatientFileStorage implements Recordable<Patient> {
             String line = sc.nextLine();
             if (!line.trim().isEmpty()) {
                 try {
-                    Patient patient = Patient.fromFileString(line);
-                    if (patient != null) {
-                        records.add(patient);
-                    }
+                    records.add(Patient.fromFileString(line));
                 } catch (Exception e) {
                     System.out.println("Skipping invalid line in " + filePath + ": " + line);
                 }

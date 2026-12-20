@@ -48,6 +48,17 @@ public class Hospital {
         return removed;
     }
 
+    public boolean updateDoctor(String id, String name, String specialization) {
+        Doctor doctor = searchDoctor(id);
+        if (doctor == null) {
+            return false;
+        }
+        doctor.setName(name);
+        doctor.setSpecialization(specialization);
+        saveQuietly();
+        return true;
+    }
+
     public Doctor searchDoctor(String id) {
         return doctorRepo.searchById(id);
     }
@@ -71,6 +82,18 @@ public class Hospital {
             saveQuietly();
         }
         return removed;
+    }
+
+    public boolean updatePatient(String id, String name, int age, String illness) {
+        Patient patient = searchPatient(id);
+        if (patient == null) {
+            return false;
+        }
+        patient.setName(name);
+        patient.setAge(age);
+        patient.setIllness(illness);
+        saveQuietly();
+        return true;
     }
 
     public Patient searchPatient(String id) {
@@ -163,12 +186,6 @@ public class Hospital {
         if (!found) {
             System.out.println("No emergency patients found.");
         }
-    }
-
-    public void displaySummary() {
-        System.out.println("Total Doctors: " + doctorRepo.count());
-        System.out.println("Total Patients: " + patientRepo.count());
-        System.out.println("Total Wards: " + wards.size());
     }
 
     // File operations

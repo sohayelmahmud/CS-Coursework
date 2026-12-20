@@ -38,7 +38,7 @@ public abstract class Patient implements Identifiable {
             return new EmergencyPatient(parts[1], parts[2], Integer.parseInt(parts[3]), parts[4],
                     Integer.parseInt(parts[5]));
         }
-        return null;
+        throw new IllegalArgumentException("Invalid patient record: " + line);
     }
 
     public String displayPatientDetails() {
