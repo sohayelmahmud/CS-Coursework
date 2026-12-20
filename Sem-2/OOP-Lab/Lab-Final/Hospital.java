@@ -19,7 +19,7 @@ public class Hospital {
         patientStorage = new PatientFileStorage("patients.txt");
     }
 
-    // save after every change, so data is not lost if program closes suddenly
+    // save each step, avoide losing data if program clos sufenly
     private void saveQuietly() {
         try {
             saveAllData();
@@ -161,7 +161,7 @@ public class Hospital {
         }
     }
 
-    // Search & Reports
+    // search & reports
     public void searchPatientsByIllness(String illness) {
         boolean found = false;
         for (Patient p : patientRepo.getAll()) {
@@ -188,7 +188,7 @@ public class Hospital {
         }
     }
 
-    // File operations
+    // file operations
     public void saveAllData() throws IOException {
         doctorStorage.saveRecords(doctorRepo.getAll());
         patientStorage.saveRecords(patientRepo.getAll());

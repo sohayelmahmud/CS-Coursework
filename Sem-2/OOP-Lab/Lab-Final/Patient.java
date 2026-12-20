@@ -107,7 +107,7 @@ class RegularPatient extends Patient {
 
     @Override
     public int calculateTreatmentPriority() {
-        return 1; // Standard priority for regular patients
+        return 1;
     }
 
     @Override
