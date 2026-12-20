@@ -38,4 +38,5 @@ public class LabTask1 {
         System.out.println("Circle Area: " + circle.getArea());
         System.out.println("Rectangle Area: " + rectangle.getArea());
     }
+    // hi, this comment was written by micro
 }

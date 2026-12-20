@@ -58,8 +58,8 @@ public class LabTask1 {
         packages[1] = new TwoDayPackage("Sara", "Karachi", "Zara", "Islamabad", 10, 2, 5);
         packages[2] = new OvernightPackage("Usman", "Peshawar", "Bilal", "Quetta", 10, 2, 10);
 
-        for (int i = 0; i < 3; i++) {
-            System.out.println(packages[i].calculateCost());
+        for (Package i : packages) {
+            System.out.println(i.calculateCost());
         }
     }
 }
