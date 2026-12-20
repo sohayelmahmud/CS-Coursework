@@ -6,3 +6,11 @@ public interface Recordable<T> {
 
     List<T> loadRecords() throws IOException;
 }
+
+interface Searchable<T> {
+    T searchById(String id);
+}
+
+interface Identifiable {
+    String getId();
+}

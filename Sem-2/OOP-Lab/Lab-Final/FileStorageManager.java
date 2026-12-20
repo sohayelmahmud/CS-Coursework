@@ -1,35 +1,51 @@
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
+import java.util.function.Function;
 
 public class FileStorageManager<T> implements Recordable<T> {
     private String filePath;
+    private Function<T, String> objToTxt;
+    private Function<String, T> txtToObj;
 
-    public FileStorageManager(String filePath) {
+    public FileStorageManager(String filePath, Function<T, String> objToTxt, Function<String, T> txtToObj) {
         this.filePath = filePath;
+        this.objToTxt = objToTxt;
+        this.txtToObj = txtToObj;
     }
 
     @Override
     public void saveRecords(List<T> records) throws IOException {
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filePath))) {
-            oos.writeObject(new ArrayList<>(records));
-        } catch (IOException e) {
-            throw new IOException("Failed to save records to " + filePath + ": " + e.getMessage());
+        PrintWriter out = new PrintWriter(filePath);
+        for (T record : records) {
+            out.println(objToTxt.apply(record));
         }
+        out.close();
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public List<T> loadRecords() throws IOException {
+        List<T> records = new ArrayList<>();
         File file = new File(filePath);
+
         if (!file.exists()) {
-            return new ArrayList<>(); // ফাইল না থাকলে খালি লিস্ট রিটার্ন করবে
+            return records;
         }
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
-            return (List<T>) ois.readObject();
-        } catch (ClassNotFoundException | IOException e) {
-            System.err.println("Warning: Could not read " + filePath + " (" + e.getMessage() + ").");
-            return new ArrayList<>();
+
+        Scanner sc = new Scanner(file);
+        while (sc.hasNextLine()) {
+            String line = sc.nextLine();
+            if (!line.trim().isEmpty()) {
+                T record = txtToObj.apply(line);
+                if (record != null) {
+                    records.add(record);
+                }
+            }
         }
+        sc.close();
+        return records;
     }
 }

@@ -1,9 +1,7 @@
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Ward implements Serializable {
-    private static final long serialVersionUID = 1L;
+public class Ward {
     public static final int MAX_CAPACITY = 10;
 
     private int wardNumber;
@@ -32,6 +30,16 @@ public class Ward implements Serializable {
     public boolean dischargePatient(String patientId) {
         return admittedPatients.removeIf(p -> p.getPatientId().equalsIgnoreCase(patientId));
     }
+    // public boolean dischargePatient(String patientId) {
+    // for (int i = 0; i < admittedPatients.size(); i++) {
+    // Patient p = admittedPatients.get(i);
+    // if (p.getPatientId().equalsIgnoreCase(patientId)) {
+    // admittedPatients.remove(i);
+    // return true;
+    // }
+    // }
+    // return false;
+    // }
 
     public Patient findPatientById(String patientId) {
         for (Patient p : admittedPatients) {
@@ -48,6 +56,13 @@ public class Ward implements Serializable {
 
     public Doctor getSupervisingDoctor() {
         return supervisingDoctor;
+    }
+
+    public void setSupervisingDoctor(Doctor supervisingDoctor) {
+        if (supervisingDoctor == null) {
+            throw new IllegalArgumentException("Supervising doctor cannot be null.");
+        }
+        this.supervisingDoctor = supervisingDoctor;
     }
 
     public List<Patient> getAdmittedPatients() {

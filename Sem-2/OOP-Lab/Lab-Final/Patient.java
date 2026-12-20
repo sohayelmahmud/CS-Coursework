@@ -1,8 +1,4 @@
-import java.io.Serializable;
-
-public abstract class Patient implements Serializable {
-    private static final long serialVersionUID = 1L;
-
+public abstract class Patient implements Identifiable {
     private String patientId;
     private String name;
     private int age;
@@ -27,17 +23,35 @@ public abstract class Patient implements Serializable {
         this.illness = illness.trim();
     }
 
-    // Abstract methods for Part B: Polymorphism & Dynamic Dispatch
+    // abstract methods
     public abstract String getCategory();
 
     public abstract int calculateTreatmentPriority();
+
+    public abstract String toFileString();
+
+    public static Patient fromFileString(String line) {
+        String[] parts = line.split("\\|");
+        if (parts[0].equals("REGULAR")) {
+            return new RegularPatient(parts[1], parts[2], Integer.parseInt(parts[3]), parts[4]);
+        } else if (parts[0].equals("EMERGENCY")) {
+            return new EmergencyPatient(parts[1], parts[2], Integer.parseInt(parts[3]), parts[4],
+                    Integer.parseInt(parts[5]));
+        }
+        return null;
+    }
 
     public String displayPatientDetails() {
         return String.format("ID: %s | Name: %s | Age: %d | Illness: %s | Category: %s | Priority: %d",
                 patientId, name, age, illness, getCategory(), calculateTreatmentPriority());
     }
 
-    // Getters and Setters (Encapsulation)
+    // getters n setters
+    @Override
+    public String getId() {
+        return patientId;
+    }
+
     public String getPatientId() {
         return patientId;
     }
@@ -82,8 +96,6 @@ public abstract class Patient implements Serializable {
 }
 
 class RegularPatient extends Patient {
-    private static final long serialVersionUID = 1L;
-
     public RegularPatient(String patientId, String name, int age, String illness) {
         super(patientId, name, age, illness);
     }
@@ -102,12 +114,15 @@ class RegularPatient extends Patient {
     public String displayPatientDetails() {
         return super.displayPatientDetails() + " | Status: Standard Queue";
     }
+
+    @Override
+    public String toFileString() {
+        return "REGULAR|" + getPatientId() + "|" + getName() + "|" + getAge() + "|" + getIllness();
+    }
 }
 
 class EmergencyPatient extends Patient {
-    private static final long serialVersionUID = 1L;
-
-    private int emergencyLevel; // 1 (Mild) to 5 (Critical)
+    private int emergencyLevel;
 
     public EmergencyPatient(String patientId, String name, int age, String illness, int emergencyLevel) {
         super(patientId, name, age, illness);
@@ -132,11 +147,17 @@ class EmergencyPatient extends Patient {
 
     @Override
     public int calculateTreatmentPriority() {
-        return 1 + emergencyLevel; // Scales from 2 to 6 (always higher than Regular)
+        return 1 + emergencyLevel;
     }
 
     @Override
     public String displayPatientDetails() {
         return super.displayPatientDetails() + " | Emergency Level: " + emergencyLevel + "/5";
+    }
+
+    @Override
+    public String toFileString() {
+        return "EMERGENCY|" + getPatientId() + "|" + getName() + "|" + getAge() + "|" + getIllness() + "|"
+                + emergencyLevel;
     }
 }

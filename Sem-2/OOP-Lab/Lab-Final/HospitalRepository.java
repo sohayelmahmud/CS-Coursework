@@ -1,31 +1,27 @@
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
-public class HospitalRepository<T> {
+public class HospitalRepository<T extends Identifiable> {
     private List<T> items;
-    private Function<T, String> idExtractor;
 
-    public HospitalRepository(Function<T, String> idExtractor) {
+    public HospitalRepository() {
         this.items = new ArrayList<>();
-        this.idExtractor = idExtractor;
     }
 
     public void add(T item) {
-        String id = idExtractor.apply(item);
-        if (search(id) != null) {
-            throw new IllegalArgumentException("Duplicate ID found: " + id);
+        if (search(item.getId()) != null) {
+            throw new IllegalArgumentException("Duplicate ID found: " + item.getId());
         }
         items.add(item);
     }
 
     public boolean remove(String id) {
-        return items.removeIf(item -> idExtractor.apply(item).equalsIgnoreCase(id));
+        return items.removeIf(item -> item.getId().equalsIgnoreCase(id));
     }
 
     public T search(String id) {
         for (T item : items) {
-            if (idExtractor.apply(item).equalsIgnoreCase(id)) {
+            if (item.getId().equalsIgnoreCase(id)) {
                 return item;
             }
         }

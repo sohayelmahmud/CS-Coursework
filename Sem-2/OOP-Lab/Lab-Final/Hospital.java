@@ -1,70 +1,73 @@
-import java.util.ArrayList;
+import java.io.IOException;
 import java.util.List;
 
-public class Hospital implements Searchable<Patient> {
-    private String hospitalName;
+public class Hospital {
     private HospitalRepository<Doctor> doctorRepo;
     private HospitalRepository<Patient> patientRepo;
-    private List<Ward> wards;
 
-    public Hospital(String hospitalName) {
-        this.hospitalName = hospitalName;
-        this.doctorRepo = new HospitalRepository<>(Doctor::getDoctorId);
-        this.patientRepo = new HospitalRepository<>(Patient::getPatientId);
-        this.wards = new ArrayList<>();
+    private FileStorageManager<Doctor> doctorStorage;
+    private FileStorageManager<Patient> patientStorage;
+
+    public Hospital() {
+        doctorRepo = new HospitalRepository<Doctor>();
+        patientRepo = new HospitalRepository<Patient>();
+
+        doctorStorage = new FileStorageManager<Doctor>(
+                "doctors.txt",
+                Doctor::toFileString,
+                Doctor::fromFileString);
+
+        patientStorage = new FileStorageManager<Patient>(
+                "patients.txt",
+                Patient::toFileString,
+                Patient::fromFileString);
     }
 
-    // Doctor
+    // Doctor operations
     public void addDoctor(Doctor doctor) {
         doctorRepo.add(doctor);
     }
 
-    public Doctor findDoctorById(String id) {
+    public boolean removeDoctor(String id) {
+        return doctorRepo.remove(id);
+    }
+
+    public Doctor searchDoctor(String id) {
         return doctorRepo.search(id);
     }
 
-    // Patient
+    public void displayAllDoctors() {
+        doctorRepo.displayAll();
+    }
+
+    // Patient operations
     public void addPatient(Patient patient) {
         patientRepo.add(patient);
     }
 
-    @Override
-    public Patient searchById(String patientId) {
-        return patientRepo.search(patientId);
+    public boolean removePatient(String id) {
+        return patientRepo.remove(id);
     }
 
-    // Ward
-    public void addWard(Ward ward) {
-        for (Ward w : wards) {
-            if (w.getWardNumber() == ward.getWardNumber()) {
-                throw new IllegalArgumentException("Ward " + ward.getWardNumber() + " already exists.");
-            }
-        }
-        wards.add(ward);
+    public Patient searchPatient(String id) {
+        return patientRepo.search(id);
     }
 
-    public Ward findWard(int wardNumber) {
-        for (Ward w : wards) {
-            if (w.getWardNumber() == wardNumber) {
-                return w;
-            }
-        }
-        return null;
+    public void displayAllPatients() {
+        patientRepo.displayAll();
     }
 
-    public String getHospitalName() {
-        return hospitalName;
+    // File operations
+    public void saveAllData() throws IOException {
+        doctorStorage.saveRecords(doctorRepo.getAll());
+        patientStorage.saveRecords(patientRepo.getAll());
     }
 
-    public HospitalRepository<Doctor> getDoctorRepo() {
-        return doctorRepo;
-    }
+    public void loadAllData() throws IOException {
+        List<Doctor> doctors = doctorStorage.loadRecords();
+        doctorRepo.setAll(doctors);
 
-    public HospitalRepository<Patient> getPatientRepo() {
-        return patientRepo;
-    }
-
-    public List<Ward> getWards() {
-        return wards;
+        List<Patient> patients = patientStorage.loadRecords();
+        patientRepo.setAll(patients);
     }
 }

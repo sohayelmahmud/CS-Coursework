@@ -1,8 +1,4 @@
-import java.io.Serializable;
-
-public class Doctor implements Serializable {
-    private static final long serialVersionUID = 1L;
-
+public class Doctor implements Identifiable {
     private String doctorId;
     private String name;
     private String specialization;
@@ -20,6 +16,11 @@ public class Doctor implements Serializable {
         this.doctorId = doctorId.trim();
         this.name = name.trim();
         this.specialization = specialization.trim();
+    }
+
+    @Override
+    public String getId() {
+        return doctorId;
     }
 
     public String getDoctorId() {
@@ -50,6 +51,15 @@ public class Doctor implements Serializable {
 
     public String displayDoctorDetails() {
         return String.format("ID: %s | Dr. %s | Specialization: %s", doctorId, name, specialization);
+    }
+
+    public String toFileString() {
+        return doctorId + "|" + name + "|" + specialization;
+    }
+
+    public static Doctor fromFileString(String line) {
+        String[] parts = line.split("\\|");
+        return new Doctor(parts[0], parts[1], parts[2]);
     }
 
     @Override
