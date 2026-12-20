@@ -24,7 +24,7 @@ Call flow: Main option 11 → `Hospital.createWard` (Hospital.java:108) duplicat
 
 | Line | কী হচ্ছে | কেন / না দিলে কী | Alternative / trap |
 |---|---|---|---|
-| 24–25 | size ≥ 10 হলে `IllegalStateException` "Ward is full" | Capacity requirement। **>=** ব্যবহার: কোনোভাবে size 10 ছাড়িয়ে গেলেও আটকাবে, শুধু **==** দিলে 11 হয়ে গেলে আর আটকাত না। Exception type IllegalState কারণ argument ঠিক আছে, ward-এর অবস্থা (full) সমস্যা। | `return false` দিলে caller ভুলে যেতে পারত check করতে; exception Main-এর catch-এ ধরা পড়ে message দেখায়। |
+| 24–25 | size ≥ 10 হলে `IllegalStateException` "Ward is full" | Capacity requirement। greater-or-equal ব্যবহার: কোনোভাবে size 10 ছাড়িয়ে গেলেও আটকাবে, শুধু double-equals দিলে 11 হয়ে গেলে আর আটকাত না। Exception type IllegalState কারণ argument ঠিক আছে, ward-এর অবস্থা (full) সমস্যা। | `return false` দিলে caller ভুলে যেতে পারত check করতে; exception Main-এর catch-এ ধরা পড়ে message দেখায়। |
 | 27–28 | `findPatientById(patient.getPatientId()) != null` হলে duplicate exception | একই patient এক ward-এ দুইবার ঢুকতে পারবে না। নিজেরই `findPatientById` reuse — search logic দুই জায়গায় লেখা হয়নি। | Loop আবার লিখলে duplication। Trap: অন্য ward-এ already admitted কিনা Ward জানে না — সেটা Hospital.java:137–141 check করে, কারণ সব ward Hospital-এর কাছে। |
 | 30 | `admittedPatients.add(patient)` | দুই check পাশ করার পরই list-এ যোগ। Check-এর আগে add করলে full ward-এও patient ঢুকে যেত। | — |
 
@@ -45,7 +45,7 @@ flowchart TD
 
 - Line 34: index-সহ `for` loop। Index দরকার কারণ remove করতে position লাগবে।
 - Line 35: `get(i)` দিয়ে patient বের করা, যাতে ID compare করা যায়।
-- Line 36: `equalsIgnoreCase` — ID "p1" আর "P1" একই ধরা হয়। **==** দিলে String-এর reference compare হতো, মান এক হলেও false আসতে পারত — classic trap।
+- Line 36: `equalsIgnoreCase` — ID "p1" আর "P1" একই ধরা হয়। double-equals দিলে String-এর reference compare হতো, মান এক হলেও false আসতে পারত — classic trap।
 - Line 37–38: পেলে `remove(i)` করে সঙ্গে সঙ্গে `return true`। Return না করলে loop চলতে থাকত, list বদলে যাওয়ায় index সরে গিয়ে পরের patient skip বা error হতে পারত।
 - Line 41: পুরো loop শেষে না পেলে `false`। Caller (Hospital/Main) এই boolean দিয়ে "discharged / not found" message ঠিক করে। Exception না দিয়ে false, কারণ patient না থাকা স্বাভাবিক ঘটনা, ভুল নয়।
 - Alternative: for-each loop দিয়ে remove করলে ConcurrentModificationException আসত — list ঘোরার সময় list বদলানো যায় না। Index loop এই কারণেই।
