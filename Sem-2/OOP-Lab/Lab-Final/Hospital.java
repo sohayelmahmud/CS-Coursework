@@ -7,32 +7,45 @@ public class Hospital {
     private HospitalRepository<Patient> patientRepo;
     private List<Ward> wards;
 
-    private FileStorageManager<Doctor> doctorStorage;
-    private FileStorageManager<Patient> patientStorage;
+    private DoctorFileStorage doctorStorage;
+    private PatientFileStorage patientStorage;
 
     public Hospital() {
         doctorRepo = new HospitalRepository<Doctor>();
         patientRepo = new HospitalRepository<Patient>();
         wards = new ArrayList<>();
 
-        doctorStorage = new FileStorageManager<Doctor>(
-                "doctors.txt",
-                Doctor::toFileString,
-                Doctor::fromFileString);
+        doctorStorage = new DoctorFileStorage("doctors.txt");
+        patientStorage = new PatientFileStorage("patients.txt");
+    }
 
-        patientStorage = new FileStorageManager<Patient>(
-                "patients.txt",
-                Patient::toFileString,
-                Patient::fromFileString);
+    // save after every change, so data is not lost if program closes suddenly
+    private void saveQuietly() {
+        try {
+            saveAllData();
+        } catch (IOException e) {
+            System.out.println("Could not save data: " + e.getMessage());
+        }
     }
 
     // doctor operations
     public void addDoctor(Doctor doctor) {
         doctorRepo.add(doctor);
+        saveQuietly();
     }
 
     public boolean removeDoctor(String id) {
-        return doctorRepo.remove(id);
+        for (Ward w : wards) {
+            if (w.getSupervisingDoctor().getDoctorId().equalsIgnoreCase(id)) {
+                throw new IllegalStateException(
+                        "Doctor supervises Ward " + w.getWardNumber() + ". Assign another doctor first.");
+            }
+        }
+        boolean removed = doctorRepo.remove(id);
+        if (removed) {
+            saveQuietly();
+        }
+        return removed;
     }
 
     public Doctor searchDoctor(String id) {
@@ -46,10 +59,18 @@ public class Hospital {
     // patient operations
     public void addPatient(Patient patient) {
         patientRepo.add(patient);
+        saveQuietly();
     }
 
     public boolean removePatient(String id) {
-        return patientRepo.remove(id);
+        boolean removed = patientRepo.remove(id);
+        if (removed) {
+            for (Ward w : wards) {
+                w.dischargePatient(id);
+            }
+            saveQuietly();
+        }
+        return removed;
     }
 
     public Patient searchPatient(String id) {
@@ -89,6 +110,12 @@ public class Hospital {
         Patient p = searchPatient(patientId);
         if (p == null) {
             throw new IllegalArgumentException("Patient not found with ID: " + patientId);
+        }
+        for (Ward ward : wards) {
+            if (ward.findPatientById(patientId) != null) {
+                throw new IllegalStateException(
+                        "Patient already admitted in Ward " + ward.getWardNumber() + ".");
+            }
         }
         w.admitPatient(p);
     }

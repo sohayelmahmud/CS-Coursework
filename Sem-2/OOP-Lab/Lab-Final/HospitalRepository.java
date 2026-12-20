@@ -16,7 +16,13 @@ public class HospitalRepository<T extends Identifiable> implements Searchable<T>
     }
 
     public boolean remove(String id) {
-        return items.removeIf(item -> item.getId().equalsIgnoreCase(id));
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).getId().equalsIgnoreCase(id)) {
+                items.remove(i);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

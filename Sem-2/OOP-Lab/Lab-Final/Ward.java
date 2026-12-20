@@ -28,18 +28,15 @@ public class Ward {
     }
 
     public boolean dischargePatient(String patientId) {
-        return admittedPatients.removeIf(p -> p.getPatientId().equalsIgnoreCase(patientId));
+        for (int i = 0; i < admittedPatients.size(); i++) {
+            Patient p = admittedPatients.get(i);
+            if (p.getPatientId().equalsIgnoreCase(patientId)) {
+                admittedPatients.remove(i);
+                return true;
+            }
+        }
+        return false;
     }
-    // public boolean dischargePatient(String patientId) {
-    // for (int i = 0; i < admittedPatients.size(); i++) {
-    // Patient p = admittedPatients.get(i);
-    // if (p.getPatientId().equalsIgnoreCase(patientId)) {
-    // admittedPatients.remove(i);
-    // return true;
-    // }
-    // }
-    // return false;
-    // }
 
     public Patient findPatientById(String patientId) {
         for (Patient p : admittedPatients) {

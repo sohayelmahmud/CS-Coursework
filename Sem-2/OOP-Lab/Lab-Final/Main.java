@@ -2,6 +2,20 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class Main {
+
+    // read a whole line and convert to number, ask again if not a number
+    public static int readInt(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = sc.nextLine();
+            try {
+                return Integer.parseInt(line.trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         Hospital hospital = new Hospital();
@@ -33,10 +47,7 @@ public class Main {
             System.out.println("14. View Emergency Patients");
             System.out.println("15. View Hospital Summary");
             System.out.println("16. Save & Exit");
-            System.out.print("Enter choice: ");
-
-            choice = sc.nextInt();
-            sc.nextLine();
+            choice = readInt(sc, "Enter choice: ");
 
             try {
                 switch (choice) {
@@ -68,25 +79,19 @@ public class Main {
                         break;
 
                     case 5:
-                        System.out.print("Patient Type (1 = Regular, 2 = Emergency): ");
-                        int type = sc.nextInt();
-                        sc.nextLine();
+                        int type = readInt(sc, "Patient Type (1 = Regular, 2 = Emergency): ");
                         System.out.print("Patient ID: ");
                         String pId = sc.nextLine();
                         System.out.print("Name: ");
                         String pName = sc.nextLine();
-                        System.out.print("Age: ");
-                        int age = sc.nextInt();
-                        sc.nextLine();
+                        int age = readInt(sc, "Age: ");
                         System.out.print("Illness: ");
                         String illness = sc.nextLine();
 
                         if (type == 1) {
                             hospital.addPatient(new RegularPatient(pId, pName, age, illness));
                         } else if (type == 2) {
-                            System.out.print("Emergency Level (1-5): ");
-                            int level = sc.nextInt();
-                            sc.nextLine();
+                            int level = readInt(sc, "Emergency Level (1-5): ");
                             hospital.addPatient(new EmergencyPatient(pId, pName, age, illness, level));
                         } else {
                             System.out.println("Invalid patient type.");
@@ -112,9 +117,7 @@ public class Main {
                         break;
 
                     case 9:
-                        System.out.print("Ward Number: ");
-                        int wNum = sc.nextInt();
-                        sc.nextLine();
+                        int wNum = readInt(sc, "Ward Number: ");
                         System.out.print("Supervising Doctor ID: ");
                         String supDocId = sc.nextLine();
                         hospital.createWard(wNum, supDocId);
@@ -126,9 +129,7 @@ public class Main {
                         break;
 
                     case 11:
-                        System.out.print("Ward Number: ");
-                        int admitWard = sc.nextInt();
-                        sc.nextLine();
+                        int admitWard = readInt(sc, "Ward Number: ");
                         System.out.print("Patient ID: ");
                         String admitPid = sc.nextLine();
                         hospital.admitPatientToWard(admitWard, admitPid);
@@ -136,9 +137,7 @@ public class Main {
                         break;
 
                     case 12:
-                        System.out.print("Ward Number: ");
-                        int disWard = sc.nextInt();
-                        sc.nextLine();
+                        int disWard = readInt(sc, "Ward Number: ");
                         System.out.print("Patient ID: ");
                         String disPid = sc.nextLine();
                         boolean discharged = hospital.dischargePatientFromWard(disWard, disPid);
