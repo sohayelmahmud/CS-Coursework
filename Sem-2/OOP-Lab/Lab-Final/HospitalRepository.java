@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
 
-public class HospitalRepository<T extends Identifiable> {
+public class HospitalRepository<T extends Identifiable> implements Searchable<T> {
     private List<T> items;
 
     public HospitalRepository() {
@@ -9,7 +9,7 @@ public class HospitalRepository<T extends Identifiable> {
     }
 
     public void add(T item) {
-        if (search(item.getId()) != null) {
+        if (searchById(item.getId()) != null) {
             throw new IllegalArgumentException("Duplicate ID found: " + item.getId());
         }
         items.add(item);
@@ -19,7 +19,8 @@ public class HospitalRepository<T extends Identifiable> {
         return items.removeIf(item -> item.getId().equalsIgnoreCase(id));
     }
 
-    public T search(String id) {
+    @Override
+    public T searchById(String id) {
         for (T item : items) {
             if (item.getId().equalsIgnoreCase(id)) {
                 return item;

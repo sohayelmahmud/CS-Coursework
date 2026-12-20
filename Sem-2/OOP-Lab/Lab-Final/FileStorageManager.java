@@ -39,9 +39,13 @@ public class FileStorageManager<T> implements Recordable<T> {
         while (sc.hasNextLine()) {
             String line = sc.nextLine();
             if (!line.trim().isEmpty()) {
-                T record = txtToObj.apply(line);
-                if (record != null) {
-                    records.add(record);
+                try {
+                    T record = txtToObj.apply(line);
+                    if (record != null) {
+                        records.add(record);
+                    }
+                } catch (Exception e) {
+                    System.out.println("Skipping invalid line in " + filePath + ": " + line);
                 }
             }
         }

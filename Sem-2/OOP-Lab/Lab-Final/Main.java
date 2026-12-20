@@ -15,7 +15,7 @@ public class Main {
         }
 
         int choice = 0;
-        while (choice != 9) {
+        while (choice != 16) {
             System.out.println("\n=== Hospital Management System ===");
             System.out.println("1. Add Doctor");
             System.out.println("2. View All Doctors");
@@ -25,7 +25,14 @@ public class Main {
             System.out.println("6. View All Patients");
             System.out.println("7. Search Patient");
             System.out.println("8. Remove Patient");
-            System.out.println("9. Save & Exit");
+            System.out.println("9. Create Ward");
+            System.out.println("10. View All Wards");
+            System.out.println("11. Admit Patient to Ward");
+            System.out.println("12. Discharge Patient from Ward");
+            System.out.println("13. Search Patients by Illness");
+            System.out.println("14. View Emergency Patients");
+            System.out.println("15. View Hospital Summary");
+            System.out.println("16. Save & Exit");
             System.out.print("Enter choice: ");
 
             choice = sc.nextInt();
@@ -105,6 +112,53 @@ public class Main {
                         break;
 
                     case 9:
+                        System.out.print("Ward Number: ");
+                        int wNum = sc.nextInt();
+                        sc.nextLine();
+                        System.out.print("Supervising Doctor ID: ");
+                        String supDocId = sc.nextLine();
+                        hospital.createWard(wNum, supDocId);
+                        System.out.println("Ward created.");
+                        break;
+
+                    case 10:
+                        hospital.displayAllWards();
+                        break;
+
+                    case 11:
+                        System.out.print("Ward Number: ");
+                        int admitWard = sc.nextInt();
+                        sc.nextLine();
+                        System.out.print("Patient ID: ");
+                        String admitPid = sc.nextLine();
+                        hospital.admitPatientToWard(admitWard, admitPid);
+                        System.out.println("Patient admitted.");
+                        break;
+
+                    case 12:
+                        System.out.print("Ward Number: ");
+                        int disWard = sc.nextInt();
+                        sc.nextLine();
+                        System.out.print("Patient ID: ");
+                        String disPid = sc.nextLine();
+                        boolean discharged = hospital.dischargePatientFromWard(disWard, disPid);
+                        System.out.println(discharged ? "Patient discharged." : "Patient not found in this ward.");
+                        break;
+
+                    case 13:
+                        System.out.print("Enter Illness: ");
+                        hospital.searchPatientsByIllness(sc.nextLine());
+                        break;
+
+                    case 14:
+                        hospital.displayEmergencyPatients();
+                        break;
+
+                    case 15:
+                        hospital.displaySummary();
+                        break;
+
+                    case 16:
                         hospital.saveAllData();
                         System.out.println("Data saved. Exiting...");
                         break;
