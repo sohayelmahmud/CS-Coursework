@@ -19,7 +19,7 @@ flowchart TD
 পাঁচটা private field: দুইটা repository, ward-এর list, দুইটা file storage। Private কারণ বাইরে থেকে কেউ সরাসরি list ধরে বদলে ফেলতে পারবে না — সব change Hospital-এর method দিয়ে যাবে, যেখানে নিয়ম check হয়। Constructor-এ সবগুলো `new` করে খালি অবস্থায় তৈরি করা হয়; storage-কে file-এর নাম (`doctors.txt`, `patients.txt`) এখানেই বলে দেওয়া হয়, যাতে storage class নিজে file name hardcode না করে।
 
 - **না দিলে:** field শুধু declare করে `new` না করলে প্রথম ব্যবহারেই `NullPointerException`।
-- **Alternative:** field declare করার জায়গাতেই `= new ...` লেখা যেত; constructor-এ রাখা পরিষ্কার, কারণ object তৈরির সব কাজ এক জায়গায়।
+- **Alternative:** field declare করার জায়গাতেই সমান চিহ্ন দিয়ে `new ...` লেখা যেত; constructor-এ রাখা পরিষ্কার, কারণ object তৈরির সব কাজ এক জায়গায়।
 - **Trap:** constructor data load করে না। Load আলাদা `loadAllData()` — কারণ load fail হলে Main সেটা ধরে message দেখায়; constructor-এর ভিতরে load রাখলে Hospital object-ই তৈরি হতো না।
 
 ## saveQuietly() (23–29)

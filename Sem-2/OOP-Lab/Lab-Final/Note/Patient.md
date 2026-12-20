@@ -179,6 +179,6 @@ stateDiagram-v2
 - **Patient abstract কেন, interface নয় কেন?** Common field + constructor + তৈরি method (display) share করতে হয় — interface field/constructor দিতে পারে না, abstract class পারে।
 - **`Patient p = new EmergencyPatient(...); p.calculateTreatmentPriority();` কত?** Level অনুযায়ী 2–6; reference Patient হলেও object Emergency বলে ওর method-ই চলবে।
 - **নতুন category ICU যোগ করলে?** নতুন subclass, তিন abstract method + display override, `fromFileString`-এ একটা branch, menu-তে একটা choice। Repository/ward/search/display বদলাতে হবে না।
-- **`equals` বদলে `==` দিলে?** String-এর ক্ষেত্রে `==` reference তুলনা করে, file থেকে আসা নতুন String মিলবে না — prefix check সবসময় fail করত।
+- **`equals` বদলে **==** দিলে?** String-এর ক্ষেত্রে **==** reference তুলনা করে, file থেকে আসা নতুন String মিলবে না — prefix check সবসময় fail করত।
 - **Emergency level 0 বা 6 দিলে?** Constructor-এই exception, object তৈরি হবে না, Main catch করে error দেখাবে।
 - **Illness-এ `|` থাকলে?** File format ভেঙে যাবে, parsing-এ field সরে যাবে — এই সীমাবদ্ধতা জানা আছে, instructed scope-এ ঠিক আছে; সমাধান হতো অন্য separator/escaping, extra complexity।
