@@ -61,19 +61,32 @@ return new Doctor(parts[0], parts[1], parts[2]);
 
 ```mermaid
 flowchart TD
-    A["১. Main (menu 1/3/5): new Doctor(id, name, spec) — validation"]
-    B["২. Main → Hospital: addDoctor(doctor)"]
-    C["৩. Hospital → Repository of Doctor: add() — getId() দিয়ে duplicate check"]
-    D["৪. Hospital → DoctorFileStorage: saveRecords()"]
-    E["৫. DoctorFileStorage → Doctor object: toFileString()"]
-    F["৬. DoctorFileStorage: doctors.txt-তে line লেখা"]
-    G["৭. Restart-এর পর"]
-    H["৮. DoctorFileStorage → Doctor: Doctor.fromFileString(line)"]
-    I["৯. Doctor → DoctorFileStorage: নতুন Doctor object ফেরত"]
-    J["১০. Main → Hospital: search/view doctor"]
-    K["১১. Hospital → Main: println(doctor) — toString() → displayDoctorDetails()"]
-    L["১২. Main: menu-তে ফেরত"]
-    A --> B --> C --> D --> E --> F --> G --> H --> I --> J --> K --> L
+    subgraph Main["Main"]
+        A["১. নিজের ভিতরে: new Doctor(id, name, spec) — constructor validation"]
+        B["২. Main → Hospital: addDoctor(doctor)"]
+        J["১০. Main → Hospital: search/view doctor"]
+        L["১২. menu-তে ফেরত"]
+    end
+    subgraph Hospital["Hospital"]
+        C["৩. Hospital → Repository: add()"]
+        D["৪. Hospital → DoctorFileStorage: saveRecords()"]
+        K["১১. Hospital → Main: println(doctor), toString() → displayDoctorDetails()"]
+    end
+    subgraph Repo["Repository of Doctor"]
+        C2["নিজের ভিতরে: getId() দিয়ে duplicate ID check"]
+    end
+    subgraph Storage["DoctorFileStorage"]
+        E["৫. DoctorFileStorage → Doctor object: toFileString()"]
+        F["৬. নিজের ভিতরে: doctors.txt-তে line লেখা"]
+    end
+    subgraph Restart["restart-এর পর"]
+        H["৭. DoctorFileStorage → Doctor: Doctor.fromFileString(line)"]
+        I["৮. Doctor → DoctorFileStorage: নতুন Doctor object ফেরত"]
+        I2["৯. DoctorFileStorage → Hospital: list ফেরত, setAll()"]
+    end
+    A --> B --> C --> C2
+    C2 --> D --> E --> F
+    F --> H --> I --> I2 --> J --> K --> L
 ```
 
 

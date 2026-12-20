@@ -4,16 +4,26 @@
 
 ```mermaid
 flowchart TD
-    A["১. User → Main: option নম্বর + input"]
-    B["২. Main নিজে: readInt দিয়ে নিরাপদে সংখ্যা পড়া"]
-    C["৩. Main → Hospital: operation method call"]
-    D["৪. Hospital → Repository / Ward: নিয়ম check + data change"]
-    E["৫. Repository / Ward → Hospital: ফলাফল / exception ফেরত"]
-    F["৬. Hospital → File storage: saveQuietly (change হলে)"]
-    G["৭. Hospital → Main: true/false/object/exception ফেরত"]
-    H["৮. Main → User: message / error"]
-    I["৯. Main: আবার menu"]
-    A --> B --> C --> D --> E --> F --> G --> H --> I
+    subgraph User["User"]
+        A["১. User → Main: option নম্বর + input"]
+        H["৮. Main → User: message / error দেখা"]
+    end
+    subgraph Main["Main"]
+        B["২. নিজের ভিতরে: readInt() দিয়ে নিরাপদে সংখ্যা পড়া"]
+        C["৩. Main → Hospital: operation method call"]
+        I["৯. আবার menu"]
+    end
+    subgraph Hospital["Hospital"]
+        D["৪. Hospital → Repository / Ward: নিয়ম check + data change"]
+        F["৬. Hospital → FileStorage: saveQuietly() — change হলে"]
+        G["৭. Hospital → Main: true/false/object/exception ফেরত"]
+    end
+    subgraph RepoWard["Repository / Ward"]
+        E["৫. Repository / Ward → Hospital: ফলাফল / exception ফেরত"]
+    end
+    A --> B
+    B -->|"self-call"| B
+    B --> C --> D --> E --> F --> G --> H --> I
 ```
 
 ## readInt() (7–17)

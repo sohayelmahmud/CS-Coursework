@@ -53,15 +53,25 @@ public abstract String toFileString();
 
 ```mermaid
 flowchart TD
-    A["PatientFileStorage: একটা line পড়ল"] --> B["Patient.fromFileString(line)"]
-    B --> C["split: parts array"]
-    C --> D{"parts[0] কী?"}
-    D -->|"REGULAR"| E["new RegularPatient(id,name,age,illness)"]
-    D -->|"EMERGENCY"| F["new EmergencyPatient(...,level)"]
-    D -->|"অন্য কিছু"| G["throw IllegalArgumentException"]
-    E --> H["Patient হিসেবে list-এ যোগ"]
-    F --> H
-    G --> I["Storage catch করে: line skip"]
+    subgraph Storage["PatientFileStorage"]
+        A["১. নিজের ভিতরে: file থেকে একটা line পড়া"]
+        I["৬. নিজের ভিতরে: exception catch করে line skip"]
+        H["৫. Patient হিসেবে list-এ যোগ"]
+    end
+    subgraph Patient["Patient"]
+        B["২. PatientFileStorage → Patient: fromFileString(line)"]
+        C["৩. নিজের ভিতরে: split করে parts array"]
+        D{"৪. parts[0] কী?"}
+        E["new RegularPatient(id, name, age, illness)"]
+        F["new EmergencyPatient(..., level)"]
+        G["throw IllegalArgumentException"]
+    end
+    A --> B --> C
+    C -->|"self-call"| C
+    C --> D
+    D -->|"REGULAR"| E --> H
+    D -->|"EMERGENCY"| F --> H
+    D -->|"অন্য কিছু"| G --> I
 ```
 
 ## ৫. `displayPatientDetails()` (line 44–47) — dynamic dispatch-এর কেন্দ্র
@@ -94,18 +104,34 @@ return String.format("ID: %s | Name: %s | Age: %d | Illness: %s | Category: %s |
 
 ```mermaid
 flowchart TD
-    A["১. Main (menu 6) নিজে: type অনুযায়ী new Regular/EmergencyPatient"]
-    B["২. Main → Hospital: addPatient(patient) — Patient reference"]
-    C["৩. Hospital → Repository of Patient: add() — duplicate ID check getId() দিয়ে"]
-    D["৪. Hospital → PatientFileStorage: saveRecords() — প্রতিটার toFileString() polymorphic"]
-    E["৫. Restart-এর পর"]
-    F["৬. PatientFileStorage নিজে: line পড়ে Patient.fromFileString()"]
-    G["৭. PatientFileStorage → Hospital: List of Patient ফেরত (ভিতরে subclass object)"]
-    H["৮. Main → Hospital: view patients"]
-    I["৯. Hospital → Repository of Patient: displayAll() — println(patient) মানে toString()"]
-    J["১০. Repository → Main: subclass-এর displayPatientDetails() চলে"]
-    K["১১. Main: menu-তে ফেরত"]
-    A --> B --> C --> D --> E --> F --> G --> H --> I --> J --> K
+    subgraph Main["Main"]
+        A["১. নিজের ভিতরে (menu 6): type অনুযায়ী new Regular/EmergencyPatient"]
+        B["২. Main → Hospital: addPatient(patient) — Patient reference"]
+        H["৮. Main → Hospital: view patients"]
+        K["১১. menu-তে ফেরত"]
+    end
+    subgraph Hospital["Hospital"]
+        C["৩. Hospital → Repository: add()"]
+        D["৪. Hospital → PatientFileStorage: saveRecords()"]
+        I["৯. Hospital → Repository: displayAll()"]
+    end
+    subgraph Repo["Repository of Patient"]
+        C2["নিজের ভিতরে: getId() দিয়ে duplicate ID check"]
+        J["১০. Repository → Main: println(patient) → toString() → subclass-এর displayPatientDetails()"]
+    end
+    subgraph Storage["PatientFileStorage"]
+        D2["নিজের ভিতরে: প্রতিটার toFileString() — polymorphic, subclass অনুযায়ী line"]
+    end
+    subgraph Restart["restart-এর পর"]
+        F["৫. PatientFileStorage নিজের ভিতরে: line পড়ে Patient.fromFileString()"]
+        G["৬. PatientFileStorage → Hospital: List of Patient ফেরত (ভিতরে subclass object)"]
+        G2["৭. Hospital → Repository: setAll(list)"]
+    end
+    A -->|"self-call"| A
+    A --> B --> C --> C2 --> D --> D2
+    D2 --> F
+    F -->|"self-call"| F
+    F --> G --> G2 --> H --> I --> J --> K
 ```
 
 

@@ -45,15 +45,23 @@
 
 ```mermaid
 flowchart TD
-    A["১. Main → Hospital: addDoctor / addPatient"]
-    B["২. Hospital → HospitalRepository: add(item)"]
-    C["৩. HospitalRepository নিজে: searchById(item.getId())"]
-    D{"৪. Duplicate ID?"}
-    E["৫. হ্যাঁ: IllegalArgumentException → Main catch-এ message"]
-    F["৫. না: HospitalRepository: items.add(item)"]
-    G["৬. Hospital → FileStorage: saveRecords(getAll())"]
-    H["৭. Main: menu-তে ফেরত"]
-    A --> B --> C --> D
+    subgraph Main["Main"]
+        A["১. Main → Hospital: addDoctor / addPatient"]
+        E["৫. হ্যাঁ: exception Main-এর catch-এ, error message"]
+        H["৭. menu-তে ফেরত"]
+    end
+    subgraph Hospital["Hospital"]
+        B["২. Hospital → HospitalRepository: add(item)"]
+        G["৬. Hospital → FileStorage: saveRecords(getAll())"]
+    end
+    subgraph Repo["HospitalRepository"]
+        C["৩. নিজের ভিতরে: searchById(item.getId())"]
+        D{"৪. Duplicate ID?"}
+        F["৫. না, নিজের ভিতরে: items.add(item)"]
+    end
+    A --> B --> C
+    C -->|"self-call"| C
+    C --> D
     D -- "হ্যাঁ" --> E --> H
     D -- "না" --> F --> G --> H
 ```

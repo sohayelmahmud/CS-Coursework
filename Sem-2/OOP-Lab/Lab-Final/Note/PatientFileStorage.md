@@ -29,17 +29,27 @@ DoctorFileStorage-এর একই pattern, কিন্তু patient-এর �
 
 ```mermaid
 flowchart TD
-    A["১. Save: Hospital → PatientFileStorage: saveRecords(patientRepo.getAll())"]
-    B["২. Loop — প্রতিটা patient: patient.toFileString() — subclass অনুযায়ী REGULAR/EMERGENCY line"]
-    C["৩. Load (program start): Hospital → PatientFileStorage: loadRecords()"]
-    D["৪. Loop — প্রতিটা line: Patient.fromFileString(line)"]
-    E{"৫. Prefix ঠিক?"}
-    F["৬. হ্যাঁ: RegularPatient / EmergencyPatient object ফেরত"]
-    G["৬. না: exception → Skipping invalid line"]
-    H["৭. PatientFileStorage → Hospital: List of Patient ফেরত"]
-    I["৮. Hospital → patientRepo: setAll(list)"]
-    J["৯. Hospital: load শেষ, menu শুরু"]
-    A --> B --> C --> D --> E
+    subgraph Hospital["Hospital"]
+        A["১. Hospital → PatientFileStorage: saveRecords(patientRepo.getAll())"]
+        C["৩. program start-এ Hospital → PatientFileStorage: loadRecords()"]
+        I["৮. Hospital → patientRepo: setAll(list)"]
+        J["৯. Hospital: load শেষ, menu শুরু"]
+    end
+    subgraph Storage["PatientFileStorage"]
+        B["২. নিজের ভিতরে loop: প্রতিটা patient-এর toFileString() — REGULAR/EMERGENCY line file-এ"]
+        D["৪. নিজের ভিতরে loop: প্রতিটা line-এ Patient.fromFileString(line)"]
+        E{"৫. Prefix ঠিক?"}
+        G["৬. না, নিজের ভিতরে: exception ধরে Skipping invalid line"]
+        H["৭. PatientFileStorage → Hospital: List of Patient ফেরত"]
+    end
+    subgraph Patient["Patient"]
+        F["৬. হ্যাঁ: RegularPatient / EmergencyPatient object ফেরত"]
+    end
+    A --> B
+    B -->|"self-call loop"| B
+    B --> C --> D
+    D -->|"self-call loop"| D
+    D --> E
     E -- "হ্যাঁ" --> F --> H
     E -- "না" --> G --> H
     H --> I --> J
