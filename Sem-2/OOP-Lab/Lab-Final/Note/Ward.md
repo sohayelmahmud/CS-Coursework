@@ -1,113 +1,112 @@
-# Ward.java — function ধরে ব্যাখ্যা
+# Ward.java — function-by-function explanation
 
-Ward-এর কাজ: একটা ward-এর নম্বর, একজন supervising doctor, আর সর্বোচ্চ 10 জন admitted patient ধরে রাখা; capacity ও duplicate admission-এর নিয়ম নিজের ভিতরেই enforce করা।
+Ward's job: hold one ward's number, one supervising doctor, and at most 10 admitted patients; enforce the capacity and duplicate-admission rules inside itself.
 
-## Class-level জিনিস (line 4–9)
+## Class-level items (line 4–9)
 
-| Line | Code | কেন / না দিলে কী | Alternative / trap |
+| Line | Code | Why / what if omitted | Alternative / trap |
 |---|---|---|---|
-| 5 | `public static final int MAX_CAPACITY = 10;` | Capacity এক জায়গায় constant। `static` = সব Ward object-এর জন্য একটাই মান, object বানানো ছাড়াই `Ward.MAX_CAPACITY`; `final` = runtime-এ বদলানো যাবে না। না দিলে 10 সংখ্যাটা admit/toString-এ ছড়িয়ে থাকত, এক জায়গা বদলালে আরেক জায়গা ভুলে যাওয়ার ঝুঁকি। | Constructor-এ capacity parameter নিলে প্রতি ward-এ আলাদা capacity হতো — requirement সবার জন্য 10, তাই extra। Trap: `static` মানে সব ward মিলিয়ে মোট 10 নয়, প্রতি ward-এর limit 10। |
-| 7–9 | private `wardNumber`, `supervisingDoctor`, `admittedPatients` | Encapsulation: বাইরে থেকে সরাসরি বদলানো যাবে না, method দিয়ে যেতে হবে। Doctor object রাখা = association (doctor ward ছাড়াও থাকে, এক doctor অনেক ward supervise করতে পারে)। Patient list = aggregation (patient discharge হলেও hospital-এ registered থাকে)। | Doctor-এর শুধু ID রাখলে নাম দেখাতে প্রতিবার repository search লাগত। Object reference রাখায় `toString`-এ সরাসরি নাম পাওয়া যায়। |
+| 5 | `public static final int MAX_CAPACITY = 10;` | Capacity is a constant in one place. `static` = one value for all Ward objects, usable as `Ward.MAX_CAPACITY` without creating an object; `final` = cannot be changed at runtime. Without it, the number 10 would be scattered across admit/toString, and changing one place while forgetting another would be a risk. | Taking capacity as a constructor parameter would allow a different capacity per ward — the requirement is 10 for everyone, so that would be extra. Trap: `static` does not mean 10 in total across all wards; the limit is 10 per ward. |
+| 7–9 | private `wardNumber`, `supervisingDoctor`, `admittedPatients` | Encapsulation: cannot be changed directly from outside, must go through methods. Holding a Doctor object = association (the doctor exists without the ward, one doctor can supervise many wards). The patient list = aggregation (a patient stays registered in the hospital even after discharge). | Storing only the doctor's ID would need a repository search every time the name is shown. Holding the object reference gives the name directly in `toString`. |
 
 ## Constructor `Ward(int, Doctor)` (11–21)
 
-| Line | কী হচ্ছে | কেন / না দিলে কী | Alternative / trap |
+| Line | What happens | Why / what if omitted | Alternative / trap |
 |---|---|---|---|
-| 12–13 | wardNumber ≤ 0 হলে `IllegalArgumentException` | ভুল নম্বরের ward তৈরি হওয়াই আটকায়। না দিলে ward 0 বা -5 তৈরি হয়ে যেত, পরে খুঁজতে গিয়ে confusion। | Menu-তে check করলেই হতো, কিন্তু তাহলে অন্য জায়গা থেকে `new Ward(-1,...)` আটকাত না। নিয়ম object-এর ভিতরে রাখাই শক্ত। |
-| 15–16 | supervisingDoctor null হলে exception | Requirement: প্রতিটা ward-এর ঠিক একজন supervising doctor থাকতেই হবে। না দিলে পরে `toString`-এ `supervisingDoctor.getName()` NullPointerException দিত। | পরে setter দিয়ে doctor বসানো যেত, কিন্তু মাঝখানে doctor-ছাড়া ward থেকে যেত — requirement ভাঙত। |
-| 18–19 | parameter দুটো field-এ বসানো; `this.` দিয়ে field বোঝানো | Parameter আর field-এর নাম এক, `this.` না দিলে parameter নিজেকেই assign হতো, field null/0 থেকে যেত। | আলাদা parameter নাম (`int no`) দিলে `this.` লাগত না, কিন্তু একই নাম রাখা Java convention, পড়তে সহজ। |
-| 20 | `admittedPatients = new ArrayList<>()` | খালি list তৈরি। না দিলে field null থাকত, প্রথম `admitPatient`-এই NullPointerException। | Field declaration-এর জায়গাতেই initialize করা যেত; constructor-এ রাখলে object তৈরির সব setup এক জায়গায় দেখা যায়। |
+| 12–13 | wardNumber ≤ 0 throws `IllegalArgumentException` | Stops a ward with an invalid number from being created at all. Without it, ward 0 or -5 would be created, causing confusion later when searching. | Checking in the menu would work, but then `new Ward(-1,...)` from somewhere else would not be stopped. Keeping the rule inside the object is stronger. |
+| 15–16 | supervisingDoctor null throws an exception | Requirement: every ward must have exactly one supervising doctor. Without it, `supervisingDoctor.getName()` in `toString` would throw NullPointerException later. | Setting the doctor later through a setter would work, but in between there would be a ward without a doctor — breaking the requirement. |
+| 18–19 | The two parameters are stored in the fields; `this.` marks the field | Parameter and field have the same name; without `this.` the parameter would assign to itself and the field would stay null/0. | A different parameter name (`int no`) would remove the need for `this.`, but using the same name is Java convention and easier to read. |
+| 20 | `admittedPatients = new ArrayList<>()` | Creates the empty list. Without it the field stays null and the first `admitPatient` throws NullPointerException. | It could be initialized at the field declaration; keeping it in the constructor shows all object setup in one place. |
 
-Call flow: Main option 11 → `Hospital.createWard` (Hospital.java:108) duplicate ward number ও doctor আছে কিনা check করে → line 116-তে `new Ward(wardNumber, doc)` → এই constructor। অর্থাৎ Ward নিজে শুধু নিজের নিয়ম দেখে, hospital-level নিয়ম Hospital দেখে।
+Call flow: Main option 11 → `Hospital.createWard` (Hospital.java:108) checks for a duplicate ward number and whether the doctor exists → line 116 `new Ward(wardNumber, doc)` → this constructor. So Ward only checks its own rules; Hospital checks the hospital-level rules.
 
 ## `admitPatient(Patient)` (23–31)
 
-| Line | কী হচ্ছে | কেন / না দিলে কী | Alternative / trap |
+| Line | What happens | Why / what if omitted | Alternative / trap |
 |---|---|---|---|
-| 24–25 | size ≥ 10 হলে `IllegalStateException` "Ward is full" | Capacity requirement। greater-or-equal ব্যবহার: কোনোভাবে size 10 ছাড়িয়ে গেলেও আটকাবে, শুধু double-equals দিলে 11 হয়ে গেলে আর আটকাত না। Exception type IllegalState কারণ argument ঠিক আছে, ward-এর অবস্থা (full) সমস্যা। | `return false` দিলে caller ভুলে যেতে পারত check করতে; exception Main-এর catch-এ ধরা পড়ে message দেখায়। |
-| 27–28 | `findPatientById(patient.getPatientId()) != null` হলে duplicate exception | একই patient এক ward-এ দুইবার ঢুকতে পারবে না। নিজেরই `findPatientById` reuse — search logic দুই জায়গায় লেখা হয়নি। | Loop আবার লিখলে duplication। Trap: অন্য ward-এ already admitted কিনা Ward জানে না — সেটা Hospital.java:137–141 check করে, কারণ সব ward Hospital-এর কাছে। |
-| 30 | `admittedPatients.add(patient)` | দুই check পাশ করার পরই list-এ যোগ। Check-এর আগে add করলে full ward-এও patient ঢুকে যেত। | — |
+| 24–25 | size ≥ 10 throws `IllegalStateException` "Ward is full" | The capacity requirement. Greater-or-equal is used: even if size somehow went past 10 it would still be blocked; with only double-equals, reaching 11 would no longer be caught. The exception type is IllegalState because the argument is fine — the ward's state (full) is the problem. | `return false` would let the caller forget to check; the exception is caught in Main and shown as a message. |
+| 27–28 | `findPatientById(patient.getPatientId()) != null` throws a duplicate exception | The same patient cannot enter one ward twice. It reuses its own `findPatientById` — the search logic is not written in two places. | Writing the loop again would be duplication. Trap: Ward does not know whether the patient is already admitted to another ward — Hospital.java:137–141 checks that, because all wards are with Hospital. |
+| 30 | `admittedPatients.add(patient)` | Added to the list only after both checks pass. Adding before the checks would let a patient into a full ward. | — |
 
 ```mermaid
 flowchart TD
-    A["Main option 13: ward no + patient ID"] --> B["Hospital.admitPatientToWard: ward আছে? patient আছে? অন্য ward-এ admitted?"]
-    B -->|সব ঠিক| C["Ward.admitPatient"]
+    A["Main option 13: ward no + patient ID"] --> B["Hospital.admitPatientToWard: ward exists? patient exists? admitted to another ward?"]
+    B -->|all OK| C["Ward.admitPatient"]
     C --> D{"size >= 10?"}
-    D -->|হ্যাঁ| E["IllegalStateException: Ward is full"]
-    D -->|না| F{"findPatientById != null?"}
-    F -->|হ্যাঁ| G["IllegalStateException: already admitted"]
-    F -->|না| H["list-এ add"]
+    D -->|yes| E["IllegalStateException: Ward is full"]
+    D -->|no| F{"findPatientById != null?"}
+    F -->|yes| G["IllegalStateException: already admitted"]
+    F -->|no| H["add to list"]
     E --> I["Main catch: Error message"]
     G --> I
 ```
 
 ## `dischargePatient(String)` (33–42)
 
-- Line 34: index-সহ `for` loop। Index দরকার কারণ remove করতে position লাগবে।
-- Line 35: `get(i)` দিয়ে patient বের করা, যাতে ID compare করা যায়।
-- Line 36: `equalsIgnoreCase` — ID "p1" আর "P1" একই ধরা হয়। double-equals দিলে String-এর reference compare হতো, মান এক হলেও false আসতে পারত — classic trap।
-- Line 37–38: পেলে `remove(i)` করে সঙ্গে সঙ্গে `return true`। Return না করলে loop চলতে থাকত, list বদলে যাওয়ায় index সরে গিয়ে পরের patient skip বা error হতে পারত।
-- Line 41: পুরো loop শেষে না পেলে `false`। Caller (Hospital/Main) এই boolean দিয়ে "discharged / not found" message ঠিক করে। Exception না দিয়ে false, কারণ patient না থাকা স্বাভাবিক ঘটনা, ভুল নয়।
-- Alternative: for-each loop দিয়ে remove করলে ConcurrentModificationException আসত — list ঘোরার সময় list বদলানো যায় না। Index loop এই কারণেই।
-- আরেক call: patient remove করলে Hospital.java:80 প্রতিটা ward-এ `dischargePatient(id)` চালায়, যাতে মুছে যাওয়া patient ward-এ থেকে না যায়।
+- Line 34: `for` loop with an index. The index is needed because removing needs the position.
+- Line 35: `get(i)` takes out the patient so the ID can be compared.
+- Line 36: `equalsIgnoreCase` — IDs "p1" and "P1" count as the same. Double-equals would compare String references, and could return false even when the values match — a classic trap.
+- Line 37–38: when found, `remove(i)` and immediately `return true`. Without the return the loop would continue, and since the list changed, the shifted index could skip the next patient or cause an error.
+- Line 41: after the whole loop, if not found, `false`. The caller (Hospital/Main) uses this boolean to decide the "discharged / not found" message. False instead of an exception, because the patient not being there is a normal event, not an error.
+- Alternative: removing inside a for-each loop would throw ConcurrentModificationException — the list cannot change while it is being traversed. That is why the index loop is used.
+- Another call: when a patient is removed, Hospital.java:80 runs `dischargePatient(id)` on every ward, so a deleted patient does not stay in a ward.
 
 ## `findPatientById(String)` (44–51)
 
-- For-each loop (45): এখানে remove নেই, শুধু খোঁজা, তাই index লাগে না, for-each সহজ।
-- Line 46–47: ID মিললেই সেই Patient object return। না মিললে loop শেষে line 50 `null`।
-- ব্যবহার তিন জায়গায়: admit-এর duplicate check (27), Hospital-এর অন্য-ward check (Hospital.java:138)। Search logic এক জায়গায়।
-- Trap: null return মানে caller-কে null check করতেই হবে; check ছাড়া `.getName()` জাতীয় call করলেই NullPointerException। দুই caller-ই check করে।
-- Alternative: `Optional<Patient>` return — class-এ শেখানো হয়নি, extra জটিলতা।
+- For-each loop (45): no removal here, only searching, so no index is needed and for-each is simpler.
+- Line 46–47: as soon as the ID matches, that Patient object is returned. If nothing matches, line 50 returns `null` after the loop.
+- Used in two places: the duplicate check in admit (27) and Hospital's other-ward check (Hospital.java:138). Search logic in one place.
+- Trap: returning null means the caller must null-check; a call like `.getName()` without checking throws NullPointerException. Both callers check.
+- Alternative: returning `Optional<Patient>` — not taught in class, extra complexity.
 
-## `setSupervisingDoctor` (61–66) ও বাকি access
+## `setSupervisingDoctor` (61–66) and the other accessors
 
-- Setter-এও null check (62–63): constructor-এ doctor বাধ্যতামূলক করে পরে setter দিয়ে null বসানো গেলে নিয়মটা অর্থহীন হতো। বর্তমানে menu থেকে এটা call হয় না, কিন্তু ward-এর doctor বদলানোর বৈধ পথ এটাই।
-- `getAdmittedPatients` (68–70) সরাসরি আসল list return করে — Main option 15 এটা দিয়ে admitted patient ছাপে। সতর্কতা: বাইরের code এই list-এ add/remove করলে capacity check bypass হয়ে যেত। Copy return করা নিরাপদ ছিল, কিন্তু তাহলে Main-এর দেখা list আর আসল list আলাদা হতো; এই project-এ শুধু পড়ার কাজে ব্যবহার, তাই simple রাখা। Viva-তে জিজ্ঞেস করলে এটাই বলবে।
-- `getCurrentOccupancy` (72–74): occupancy আলাদা field না রেখে list size থেকে হিসাব — আলাদা counter রাখলে admit/discharge-এ update ভুলে গেলে মান মিলত না। একটাই source of truth।
+- The setter also has a null check (62–63): if the constructor made the doctor mandatory but the setter allowed null, the rule would be meaningless. The menu does not call it right now, but this is the valid path for changing a ward's doctor.
+- `getAdmittedPatients` (68–70) returns the actual list directly — Main option 15 prints admitted patients with it. Warning: if outside code added/removed through this list, the capacity check would be bypassed. Returning a copy would be safer, but then the list Main sees and the real list would differ; in this project it is only read, so it is kept simple. Say this if asked in the viva.
+- `getCurrentOccupancy` (72–74): occupancy is computed from the list size instead of a separate field — with a separate counter, forgetting to update it on admit/discharge would make the value wrong. One source of truth.
 
 ## `toString()` (76–80)
 
-- `@Override`: Object class-এর toString বদলে নিজেরটা। Ward object print করলেই (Hospital.displayAllWards) এই লেখা আসে।
-- Line 78: `supervisingDoctor.getName()` — doctor object রাখার সুবিধা এখানেই; constructor null আটকায় বলে এখানে NullPointerException-এর ভয় নেই।
-- Line 79: occupancy হিসেবে `admittedPatients.size()` আর `/MAX_CAPACITY` — "3/10" আকারে দেখায়।
-
+- `@Override`: replaces Object's toString with its own. Printing a Ward object (Hospital.displayAllWards) shows this text.
+- Line 78: `supervisingDoctor.getName()` — the benefit of holding the doctor object; since the constructor blocks null, there is no NullPointerException risk here.
+- Line 79: occupancy as `admittedPatients.size()` with `/MAX_CAPACITY` — shown as "3/10".
 
 ## Ward occupancy — state diagram
 
-কেন stateDiagram-v2: ward-এর অবস্থা শুধু occupancy দিয়ে বদলায় — খালি, আংশিক, পূর্ণ; কোন transition-এ exception আসে সেটা state diagram-এ স্পষ্ট।
+Why stateDiagram-v2: a ward's state changes only through occupancy — empty, partial, full; which transition throws an exception is clear in a state diagram.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Empty : menu 11 createWard, occupancy 0/10
     Empty --> Partial : admitPatient, occupancy 1-9
-    Partial --> Partial : admit / discharge, occupancy 1-9 er moddhe
+    Partial --> Partial : admit / discharge, occupancy stays within 1-9
     Partial --> Full : admitPatient, occupancy 10/10
     Full --> Partial : dischargePatient, occupancy 9
     Partial --> Empty : discharge, occupancy 0
-    Full --> Full : admit try korle IllegalStateException ward is full
-    Empty --> Empty : discharge try korle false, keu nei
+    Full --> Full : admit attempt throws IllegalStateException ward is full
+    Empty --> Empty : discharge attempt returns false, nobody there
     note right of Full
         MAX_CAPACITY = 10, static final.
-        Capacity check Ward-er bhitorei, menu-te na.
+        Capacity check is inside Ward, not in the menu.
     end note
 ```
 
-## Concrete trace — call কোন file থেকে কোথায় যায়
+## Concrete trace — which call goes from which file to where
 
-### Trace ১: Ward তৈরি (menu 11, Ward 101, doctor D1)
-`Main.java:148` `hospital.createWard(101,"D1")` → `Hospital.java:108` `createWard`: line 109 `findWard(101)` (line 119 loop) আগে থেকে আছে কিনা, line 112 `searchDoctor("D1")` → `HospitalRepository.java:29` থেকে D1 object, না পেলে line 114 exception → Main catch। পেলে line 116 `wards.add(new Ward(101, doc))` — এখানে ঢোকে এই file-এর line 11 constructor: line 12 ward number, 15 doctor null check, 18–20 field ও খালি admitted list। Doctor-এর copy নয়, repository-তে থাকা একই object-এর reference বসে — পরে doctor update হলে ward-এও নতুন নাম দেখাবে। শেষে `Main.java:149` `Ward created.`। Ward file-এ save হয় না, restart-এ ward থাকে না।
+### Trace 1: Creating a ward (menu 11, Ward 101, doctor D1)
+`Main.java:148` `hospital.createWard(101,"D1")` → `Hospital.java:108` `createWard`: line 109 `findWard(101)` (loop at line 119) checks whether it already exists, line 112 `searchDoctor("D1")` → the D1 object from `HospitalRepository.java:29`; if not found, line 114 throws → Main catch. If found, line 116 `wards.add(new Ward(101, doc))` — this enters this file's line 11 constructor: line 12 ward number check, 15 doctor null check, 18–20 fields and the empty admitted list. Not a copy of the doctor — the reference to the same object in the repository is stored, so if the doctor is updated later, the ward shows the new name too. Finally `Main.java:149` `Ward created.`. Wards are not saved to a file, so after a restart the ward is gone.
 
-### Trace ২: Admit (menu 13, Ward 101, patient P2)
-`Main.java:160` `hospital.admitPatientToWard(101,"P2")` → `Hospital.java:128`: line 129 `findWard(101)`, line 133 `searchPatient("P2")` → repository থেকে P2 object, line 137–142 সব ward-এ `ward.findPatientById("P2")` (এই file line 44 loop, প্রতি admitted patient-এর `getPatientId()` মিলিয়ে) — অন্য ward-এ থাকলে এখানেই exception। তারপর line 143 `w.admitPatient(p)` → এই file line 23: line 24 capacity 10 check, line 27 নিজের ward-এ duplicate check (আবার `findPatientById`), line 30 list-এ add — patient object-এর reference, copy নয়। ফিরে `Main.java:161` `Patient admitted.`।
+### Trace 2: Admit (menu 13, Ward 101, patient P2)
+`Main.java:160` `hospital.admitPatientToWard(101,"P2")` → `Hospital.java:128`: line 129 `findWard(101)`, line 133 `searchPatient("P2")` → the P2 object from the repository, lines 137–142 run `ward.findPatientById("P2")` on every ward (this file's line 44 loop, matching each admitted patient's `getPatientId()`) — if the patient is in another ward, it throws here. Then line 143 `w.admitPatient(p)` → this file's line 23: line 24 capacity-10 check, line 27 duplicate check in its own ward (again `findPatientById`), line 30 add to the list — the patient object's reference, not a copy. Back at `Main.java:161` `Patient admitted.`.
 
-### Trace ৩: দেখা, discharge, patient remove
-- Menu 15 (Ward 101): `Main.java:174` `hospital.findWard(101)` → line 177 `ward.getAdmittedPatients()` (এই file line 68) → line 180–181 প্রতি patient `println` মানে `Patient.toString()` → subclass অনুযায়ী display। এখানে Main সরাসরি Ward ধরেছে, Hospital হয়ে যায়নি।
-- Menu 12: `Main.java:153` → `Hospital.java:154` loop-এ `println(w)` → এই file line 77 `toString()`: line 78 `supervisingDoctor.getName()` (`Doctor.java:30`), line 79 occupancy/10। Print যেমন `Ward 101 | Doctor: Rahman | Occupancy: 1/10`।
-- Menu 14 (101, P2): `Main.java:168` → `Hospital.java:146–151` `findWard` করে `w.dischargePatient("P2")` → এই file line 33 loop, line 36 ID মিললে line 37 remove, `true` ফিরে Main line 169 `Patient discharged.`; না মিললে `false`, `Patient not found in this ward.`। Patient record মুছে না, শুধু ward থেকে নামে।
-- Menu 9 (P2 remove): `Hospital.java:76` repository থেকে remove সফল হলে line 79–81 সব ward-এ `w.dischargePatient(id)` চালিয়ে ward থেকেও সরায়, তারপর save — নাহলে মুছে যাওয়া patient ward list-এ থেকে যেত।
+### Trace 3: Viewing, discharge, patient removal
+- Menu 15 (Ward 101): `Main.java:174` `hospital.findWard(101)` → line 177 `ward.getAdmittedPatients()` (this file's line 68) → lines 180–181 print each patient, meaning `Patient.toString()` → display according to the subclass. Here Main holds the Ward directly instead of going through Hospital.
+- Menu 12: `Main.java:153` → `Hospital.java:154` loop prints `println(w)` → this file's line 77 `toString()`: line 78 `supervisingDoctor.getName()` (`Doctor.java:30`), line 79 occupancy/10. Printed like `Ward 101 | Doctor: Rahman | Occupancy: 1/10`.
+- Menu 14 (101, P2): `Main.java:168` → `Hospital.java:146–151` finds the ward and calls `w.dischargePatient("P2")` → this file's line 33 loop; if the ID matches at line 36, line 37 removes it and `true` returns to Main line 169 `Patient discharged.`; if not matched, `false` and `Patient not found in this ward.`. The patient record is not deleted, only removed from the ward.
+- Menu 9 (remove P2): `Hospital.java:76` — if removal from the repository succeeds, lines 79–81 run `w.dischargePatient(id)` on every ward to remove the patient from wards too, then save — otherwise the deleted patient would stay in a ward list.
 
-## Viva সংক্ষেপ
+## Viva summary
 
-- Capacity 15 করতে বললে: শুধু line 5-এর 10 বদলে 15; admit ও toString দুটোই constant ব্যবহার করে।
-- Ward persist করতে বললে: ward number + doctor ID + admitted patient ID-গুলো file-এ লিখতে হবে, load-এর সময় doctor/patient আগে load করে reference মেলাতে হবে — এখন requirement-এ নেই বলে করা হয়নি।
-- এক patient দুই ward-এ কেন ঢুকতে পারে না: Ward শুধু নিজের list জানে, তাই সব ward দেখে Hospital check করে।
+- If asked to make capacity 15: change only the 10 on line 5 to 15; both admit and toString use the constant.
+- If asked to persist wards: the ward number + doctor ID + admitted patient IDs would have to be written to a file, and on load the doctors/patients would load first and the references be matched — not done because it is not in the requirement.
+- Why one patient cannot enter two wards: Ward only knows its own list, so Hospital checks across all wards.

@@ -1,72 +1,71 @@
-# DoctorFileStorage.java — function ধরে ব্যাখ্যা
+# DoctorFileStorage.java — function-by-function explanation
 
-কাজ শুধু একটা: doctor record `doctors.txt`-তে লেখা আর সেখান থেকে পড়া। Hospital logic এখানে নেই, file logic Hospital-এ নেই — separation।
+Only one job: write doctor records to `doctors.txt` and read them back. No Hospital logic here, no file logic in Hospital — separation.
 
-## Class ও constructor (8–13)
+## Class and constructor (8–13)
 
-- Line 8: `implements Recordable<Doctor>` — interface-এর saveRecords/loadRecords দুটোই দিতে বাধ্য; একটা বাদ গেলে compile error।
-- Line 9: private `filePath` — কোন file-এ লিখবে সেটা object মনে রাখে।
-- Line 11–12: constructor path বাইরে থেকে নেয়। Hospital.java:18 `"doctors.txt"` পাঠায়। Path class-এর ভিতরে hardcode করলে test-এর জন্য অন্য file ব্যবহার বা নাম বদলানো যেত না।
+- Line 8: `implements Recordable<Doctor>` — forced to provide both saveRecords and loadRecords from the interface; missing one is a compile error.
+- Line 9: private `filePath` — the object remembers which file to write to.
+- Lines 11–12: the constructor takes the path from outside. Hospital.java:18 passes `"doctors.txt"`. Hardcoding the path inside the class would make using another file for testing, or renaming, impossible.
 
 ## `saveRecords(List<Doctor>)` (15–22)
 
-| Line | কী হচ্ছে | কেন / না দিলে কী | Alternative / trap |
+| Line | What happens | Why / what if omitted | Alternative / trap |
 |---|---|---|---|
-| 16 | `throws IOException` | File লিখতে ব্যর্থ হলে (disk/permission) exception caller-এর কাছে যাবে; Hospital.saveQuietly ধরে message দেখায়। এখানে catch করে চুপ থাকলে data save না হলেও user জানত না। | ভিতরেই try-catch করা যেত, কিন্তু তাহলে Hospital জানত না save ব্যর্থ হয়েছে। |
-| 17 | `new PrintWriter(filePath)` | File না থাকলে তৈরি করে, থাকলে পুরোনো content মুছে নতুন করে লেখে (overwrite)। পুরো list আবার লেখায় update/delete-এর পরও file হুবহু list-এর মতো থাকে। | Append mode (`FileWriter(path, true)`) দিলে প্রতিবার save-এ সব record আবার যোগ হয়ে duplicate জমত। শুধু নতুন record append করলে update/delete file-এ প্রতিফলিত হতো না। Requirement: file consistent থাকা — তাই full rewrite সহজ ও নিরাপদ। |
-| 18–19 | Loop-এ প্রতিটা doctor-এর `toFileString()` এক line করে লেখা | Format Doctor class ঠিক করে (`id\|name\|specialization`), storage শুধু লেখে। Format বদলাতে হলে Doctor বদলালেই হয়। | এখানে field ধরে ধরে লিখলে format দুই জায়গায় ছড়িয়ে যেত। |
-| 21 | `out.close()` | Buffer-এর লেখা file-এ flush করে ও file ছেড়ে দেয়। Close না করলে শেষের লেখা file-এ নাও পৌঁছাতে পারে, program বন্ধ হলে data হারাত। | Try-with-resources `try (PrintWriter out = ...)` দিলে auto-close হতো, exception হলেও। এখানে simple close; মাঝখানে exception হলে close নাও হতে পারে — viva-তে জিজ্ঞেস করলে এটাই সীমাবদ্ধতা বলবে। |
+| 16 | `throws IOException` | If writing the file fails (disk/permission), the exception goes to the caller; Hospital.saveQuietly catches it and shows a message. Catching it here and staying silent would leave the user unaware that data was not saved. | A try-catch inside would work, but then Hospital would not know the save failed. |
+| 17 | `new PrintWriter(filePath)` | Creates the file if it does not exist; if it exists, erases the old content and writes fresh (overwrite). Rewriting the whole list keeps the file exactly matching the list even after update/delete. | Append mode (`FileWriter(path, true)`) would add all records again on every save and pile up duplicates. Appending only the new record would not reflect update/delete in the file. Requirement: the file stays consistent — so full rewrite is simple and safe. |
+| 18–19 | In a loop, each doctor's `toFileString()` is written as one line | The Doctor class decides the format (`id\|name\|specialization`); storage only writes. To change the format, only Doctor changes. | Writing field by field here would scatter the format across two places. |
+| 21 | `out.close()` | Flushes the buffered writing into the file and releases it. Without close, the last writing might not reach the file, and data would be lost when the program ends. | Try-with-resources `try (PrintWriter out = ...)` would auto-close, even on exception. Here it is a simple close; if an exception happens in between, close might not run — say this limitation if asked in the viva. |
 
-Call flow: যেকোনো add/remove/update → Hospital.saveQuietly (23) → saveAllData (192) → line 193 `doctorStorage.saveRecords(doctorRepo.getAll())` → এই method। Exit option 18-তেও একই পথ।
+Call flow: any add/remove/update → Hospital.saveQuietly (23) → saveAllData (192) → line 193 `doctorStorage.saveRecords(doctorRepo.getAll())` → this method. Exit option 18 takes the same path.
 
 ## `loadRecords()` (24–46)
 
-| Line | কী হচ্ছে | কেন / না দিলে কী | Alternative / trap |
+| Line | What happens | Why / what if omitted | Alternative / trap |
 |---|---|---|---|
-| 26 | খালি `ArrayList` তৈরি | File না থাকলেও খালি list return করা যায়; caller-কে null check করতে হয় না। | Null return করলে Hospital-এর setAll-এ null বসে পরে সব operation-এ NullPointerException। |
-| 27, 29–30 | `File` object বানিয়ে `exists()` check; না থাকলে খালি list return | প্রথমবার program চালালে doctors.txt থাকে না — সেটা error নয়, স্বাভাবিক। Check না দিলে Scanner FileNotFoundException দিত, প্রথম run-ই crash করত। | Exception ধরে সামলানো যেত, কিন্তু exists check পড়তে সহজ। |
-| 33 | `new Scanner(file)` | File পড়ার জন্য খোলা। Scanner class-এ শেখানো, line ধরে পড়া সহজ। | BufferedReader দ্রুততর, কিন্তু code বেশি; এই scale-এ দরকার নেই। |
-| 34–35 | `hasNextLine` যতক্ষণ আছে, `nextLine` করে এক line নেওয়া | এক record = এক line, এই format-এর সঙ্গে মেলে। | — |
-| 36 | blank line বাদ (`trim().isEmpty()`) | File-এর শেষে বা মাঝে খালি line থাকলে সেটা record বানাতে গিয়ে error হতো। | — |
-| 37–38 | try-তে `Doctor.fromFileString(line)` করে list-এ add | Line ভেঙে Doctor বানানোর কাজ Doctor class-এর; storage শুধু line পাঠায়। | — |
-| 39–40 | catch-এ "Skipping invalid line" message | একটা নষ্ট line-এর জন্য পুরো load থামবে না, বাকি record আসবে, আর কোন line বাদ গেল user জানবে। Catch না দিলে একটা ভুল line-এ program crash। `Exception` ধরা হয়েছে কারণ ভুলটা নানা রকম হতে পারে: field কম হলে ArrayIndexOutOfBounds, খালি field হলে constructor-এর IllegalArgumentException। | নির্দিষ্ট exception আলাদা করে ধরলে message নিখুঁত হতো, কিন্তু code বাড়ত। |
-| 44–45 | Scanner close করে list return | Close না করলে file lock থেকে যেতে পারে। Return করা list Hospital.java:199-এ `doctorRepo.setAll(doctors)` দিয়ে repository-তে বসে। | — |
+| 26 | Creates an empty `ArrayList` | Even if the file does not exist, an empty list can be returned; the caller needs no null check. | Returning null would put null into Hospital's setAll and cause NullPointerException in every later operation. |
+| 27, 29–30 | Makes a `File` object and checks `exists()`; if absent, returns the empty list | The first time the program runs, doctors.txt does not exist — that is normal, not an error. Without the check, Scanner would throw FileNotFoundException and the very first run would crash. | Catching the exception would work, but the exists check is easier to read. |
+| 33 | `new Scanner(file)` | Opens the file for reading. Scanner was taught in class and reading line by line is easy. | BufferedReader is faster but more code; not needed at this scale. |
+| 34–35 | While `hasNextLine`, take one line with `nextLine` | Matches the one-record-per-line format. | — |
+| 36 | Skip blank lines (`trim().isEmpty()`) | An empty line at the end or middle of the file would error if treated as a record. | — |
+| 37–38 | In a try, `Doctor.fromFileString(line)` and add to the list | Turning a line into a Doctor is the Doctor class's job; storage only passes the line. | — |
+| 39–40 | In the catch, a "Skipping invalid line" message | One damaged line does not stop the whole load; the other records still arrive, and the user knows which line was skipped. Without the catch, one bad line would crash the program. `Exception` is caught because the fault can be of several kinds: too few fields gives ArrayIndexOutOfBounds, an empty field gives the constructor's IllegalArgumentException. | Catching specific exceptions separately would make the message precise, but adds code. |
+| 44–45 | Close the Scanner and return the list | Without close, the file could stay locked. The returned list is installed in the repository at Hospital.java:199 with `doctorRepo.setAll(doctors)`. | — |
 
 ```mermaid
 flowchart TD
     A["Program start: Main loadAllData"] --> B["Hospital.loadAllData"]
     B --> C["DoctorFileStorage.loadRecords"]
-    C --> D{"doctors.txt আছে?"}
-    D -->|না, প্রথম run| E["খালি list return"]
-    D -->|হ্যাঁ| F["Scanner: line ধরে পড়া"]
+    C --> D{"doctors.txt exists?"}
+    D -->|no, first run| E["return empty list"]
+    D -->|yes| F["Scanner: read line by line"]
     F --> G{"blank line?"}
-    G -->|হ্যাঁ| F
-    G -->|না| H["Doctor.fromFileString(line)"]
-    H -->|ঠিক আছে| I["list-এ add"]
-    H -->|ভুল line| J["Skipping invalid line message"]
+    G -->|yes| F
+    G -->|no| H["Doctor.fromFileString(line)"]
+    H -->|valid| I["add to list"]
+    H -->|bad line| J["Skipping invalid line message"]
     I --> F
     J --> F
     E --> K["Hospital: doctorRepo.setAll(list)"]
-    F -->|line শেষ| K
+    F -->|lines finished| K
 ```
-
 
 ## Concrete cross-file trace
 
-**Save — ধরো menu 1-এ D1 / Rahman / Cardiology add হলো:**
-1. `Main.java:63` `hospital.addDoctor(new Doctor(...))` → আগে `Doctor.java:6` constructor validation/trim, তারপর `Hospital.java:32` `addDoctor`।
-2. `Hospital.java:33` → `HospitalRepository.java:11` `add`: line 12-এ `searchById(item.getId())` (`Doctor.java:22` `getId`) দিয়ে duplicate check, না থাকলে line 15-এ list-এ add।
-3. ফিরে `Hospital.java:34` `saveQuietly()` → line 25 `saveAllData()` → line 193 `doctorRepo.getAll()` (`HospitalRepository.java:52`, আসল list-টাই return) নিয়ে `doctorStorage.saveRecords(...)` call।
-4. এই ফাইলের line 16-তে ঢুকে line 17-তে `doctors.txt` overwrite খোলে; line 19-এ প্রতিটা doctor-এর জন্য `Doctor.java:56` `toFileString()` call হয়ে `D1|Rahman|Cardiology` line লেখা হয়; line 21 close। তারপর control ফিরে `Main.java:64`-এ "Doctor added." print। Save-এ IOException হলে সেটা `Hospital.java:26`-এ catch হয়ে message, কিন্তু add বাতিল হয় না।
+**Save — suppose menu 1 adds D1 / Rahman / Cardiology:**
+1. `Main.java:63` `hospital.addDoctor(new Doctor(...))` → first the `Doctor.java:6` constructor validation/trim, then `Hospital.java:32` `addDoctor`.
+2. `Hospital.java:33` → `HospitalRepository.java:11` `add`: at line 12, duplicate check with `searchById(item.getId())` (`Doctor.java:22` `getId`); if absent, line 15 adds it to the list.
+3. Back at `Hospital.java:34` `saveQuietly()` → line 25 `saveAllData()` → line 193 takes `doctorRepo.getAll()` (`HospitalRepository.java:52`, returns the actual list) and calls `doctorStorage.saveRecords(...)`.
+4. Entering this file at line 16, line 17 opens `doctors.txt` for overwrite; at line 19, for each doctor `Doctor.java:56` `toFileString()` is called and the line `D1|Rahman|Cardiology` is written; line 21 closes. Then control returns to `Main.java:64` and prints "Doctor added.". If saving throws IOException, it is caught at `Hospital.java:26` with a message, but the add is not cancelled.
 
-**Load — program আবার চালালে:**
-1. `Main.java:25` `hospital.loadAllData()` → `Hospital.java:198` `doctorStorage.loadRecords()` → এই ফাইলের line 25।
-2. `doctors.txt`-তে `D1|Rahman|Cardiology` থাকলে line 35-এ line পড়ে line 38-এ `Doctor.fromFileString(line)` → `Doctor.java:60`: line 61 split, line 62 constructor দিয়ে Doctor object return; সেটা line 38-এর list-এ add।
-3. নষ্ট line, ধরো `D2|Karim` (field কম): `Doctor.java:62`-তে `parts[2]` নেই বলে exception → এই ফাইলের line 39 catch → line 40 "Skipping invalid line..." print, loop চলতে থাকে।
-4. line 45-এ list return → `Hospital.java:199` `doctorRepo.setAll(doctors)` (`HospitalRepository.java:56`) → repository-র list বদলে যায় → `Main.java:26` "Data loaded successfully."। File-ই না থাকলে line 29-30 খালি list, একই পথে setAll হয়ে খালি hospital নিয়ে menu।
+**Load — running the program again:**
+1. `Main.java:25` `hospital.loadAllData()` → `Hospital.java:198` `doctorStorage.loadRecords()` → this file's line 25.
+2. If `doctors.txt` contains `D1|Rahman|Cardiology`, line 35 reads the line and line 38 calls `Doctor.fromFileString(line)` → `Doctor.java:60`: line 61 split, line 62 returns a Doctor object through the constructor; it is added to the list at line 38.
+3. A damaged line, say `D2|Karim` (too few fields): at `Doctor.java:62` there is no `parts[2]`, so an exception → this file's line 39 catch → line 40 prints "Skipping invalid line...", and the loop continues.
+4. Line 45 returns the list → `Hospital.java:199` `doctorRepo.setAll(doctors)` (`HospitalRepository.java:56`) → the repository's list is replaced → `Main.java:26` "Data loaded successfully.". If the file does not exist at all, lines 29–30 give an empty list, setAll happens the same way, and the menu starts with an empty hospital.
 
-## Viva সংক্ষেপ
+## Viva summary
 
-- Text file কেন, binary নয়: চোখে দেখা যায়, debug সহজ, PrintWriter/Scanner class-এ শেখানো। Binary/serialization-এ data লুকানো থাকে, নষ্ট হলে উদ্ধার কঠিন।
-- Patient storage থেকে আলাদা কেন: conversion আলাদা (Doctor.fromFileString বনাম Patient-এর prefix-সহ format); এক class-এ generic conversion আনতে advanced concept লাগত, দুটো ছোট class ব্যাখ্যা করা সহজ।
-- Save-এর মাঝখানে program বন্ধ হলে: file অর্ধেক লেখা থাকতে পারে; পরের load-এ নষ্ট line skip হয়ে বাকিটা আসে — এই কারণেই invalid-line handling।
+- Why a text file, not binary: it can be seen with the eyes, debugging is easy, and PrintWriter/Scanner were taught in class. In binary/serialization the data stays hidden and recovery is hard if it gets damaged.
+- Why separate from patient storage: the conversion differs (Doctor.fromFileString versus Patient's prefix-based format); bringing generic conversion into one class would need advanced concepts, and two small classes are easier to explain.
+- If the program stops mid-save: the file may be half-written; on the next load the damaged line is skipped and the rest arrives — that is exactly why invalid-line handling exists.

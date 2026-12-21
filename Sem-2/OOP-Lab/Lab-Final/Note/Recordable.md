@@ -1,8 +1,8 @@
-# Recordable.java — তিনটা interface, function ধরে ব্যাখ্যা
+# Recordable.java — three interfaces, explained function by function
 
-এই ফাইলে কোনো class নেই, তিনটা interface: `Recordable<T>` (4–8), `Searchable<T>` (10–12), `Identifiable` (14–16)। Interface মানে method-এর প্রতিশ্রুতি — কী করতে হবে বলে দেয়, কীভাবে সেটা implementing class-এর কাজ। শুধু `Recordable` public, কারণ ফাইলের নামের সঙ্গে public type-এর নাম মিলতে হয়; বাকি দুটো package-private, একই package-এর ভিতরেই ব্যবহার হয় বলে সমস্যা নেই।
+There is no class in this file, only three interfaces: `Recordable<T>` (4–8), `Searchable<T>` (10–12), `Identifiable` (14–16). An interface is a promise of methods — it says what must be done; how is the implementing class's job. Only `Recordable` is public, because the public type's name must match the file name; the other two are package-private, which is fine because they are used inside the same package.
 
-## ১. `Recordable<T>` (line 4–8)
+## 1. `Recordable<T>` (lines 4–8)
 
 ```java
 public interface Recordable<T> {
@@ -11,13 +11,13 @@ public interface Recordable<T> {
 }
 ```
 
-- **কে implement করে:** `DoctorFileStorage implements Recordable<Doctor>`, `PatientFileStorage implements Recordable<Patient>`। দুটোর কাজ একই ধরনের (save/load), কিন্তু ভিতরের conversion আলাদা — interface সেই common আকারটা ঠিক করে দেয়।
-- **`<T>` generic কেন:** একই interface Doctor-এর list-ও নেবে, Patient-এর list-ও, কিন্তু type মেশানো যাবে না — `Recordable<Doctor>`-এ Patient ঢোকালে compile error। Generic ছাড়া `List<Object>` লিখতে হতো, তখন cast আর runtime error-এর ঝুঁকি।
-- **`throws IOException` কেন ঘোষণায়:** file পড়া/লেখা fail হতে পারে, interface আগেই বলে দেয় caller-কে সেটা সামলাতে হবে। এটা না থাকলে implementing class IOException throw-ই করতে পারত না, হয় চুপচাপ গিলে ফেলতে হতো নয়তো unchecked exception বানাতে হতো — দুটোই খারাপ। Caller `Hospital.saveAllData/loadAllData` হয়ে শেষে `Main`-এর catch-এ message দেখায়।
-- **Method body নেই কেন:** interface শুধু চুক্তি। Body দিয়ে দিলে (default method) দুটো storage-কেই একইভাবে save করতে হতো, অথচ conversion আলাদা — তাই body implementing class-এ।
-- **Alternative:** একটাই storage class দুটো type সামলানো। তাহলে ভিতরে type check/branch বাড়ত; আলাদা class + common interface সহজ ও explainable। আরেক alternative abstract class — কিন্তু storage class গুলোর common field/state নেই, শুধু আচরণের মিল, তাই interface-ই ঠিক পছন্দ।
+- **Who implements it:** `DoctorFileStorage implements Recordable<Doctor>`, `PatientFileStorage implements Recordable<Patient>`. Both do the same kind of work (save/load), but the conversion inside differs — the interface fixes that common shape.
+- **Why `<T>` generic:** the same interface takes a list of Doctors and a list of Patients, but the types cannot be mixed — putting a Patient into `Recordable<Doctor>` is a compile error. Without generics we would write `List<Object>`, which means casts and the risk of runtime errors.
+- **Why `throws IOException` in the declaration:** reading/writing a file can fail, and the interface says up front that the caller must handle it. Without it, the implementing class could not throw IOException at all; it would either have to swallow it quietly or invent an unchecked exception — both bad. The caller goes through `Hospital.saveAllData/loadAllData` and finally a message is shown in `Main`'s catch.
+- **Why no method body:** an interface is only a contract. Giving a body (a default method) would force both storages to save the same way, even though their conversions differ — so the body lives in the implementing class.
+- **Alternative:** one storage class handling both types. Then type checks/branches would grow inside it; separate classes with a common interface is simpler and explainable. Another alternative is an abstract class — but the storage classes share no common field/state, only behaviour, so an interface is the right choice.
 
-## ২. `Searchable<T>` (line 10–12)
+## 2. `Searchable<T>` (lines 10–12)
 
 ```java
 interface Searchable<T> {
@@ -25,12 +25,12 @@ interface Searchable<T> {
 }
 ```
 
-- **কে implement করে:** `HospitalRepository<T>`। Requirement Part C-তে search-এর interface চাওয়া হয়েছিল, এটাই সেটা।
-- **Return type `T` কেন:** Doctor repository খুঁজলে Doctor ফেরত, Patient repository খুঁজলে Patient — cast ছাড়াই। `Object` return করলে প্রতিবার cast লাগত আর ভুল type-এ runtime crash হতো।
-- **না পেলে কী:** interface সেটা বলে না, implementation ঠিক করেছে `null` return। Alternative ছিল exception throw করা — কিন্তু "খুঁজে পাওয়া যায়নি" স্বাভাবিক ঘটনা, caller null check করে "not found" ছাপে, এটাই সহজ।
-- **Search শুধু ID দিয়ে কেন:** ID unique, তাই একটা ফলাফলই আসে। নাম দিয়ে খুঁজলে একাধিক মিলতে পারত, return type list হতে হতো — instructed না।
+- **Who implements it:** `HospitalRepository<T>`. Requirement Part C asked for a search interface; this is it.
+- **Why return type `T`:** searching the Doctor repository returns a Doctor, searching the Patient repository returns a Patient — no cast needed. Returning `Object` would need a cast every time, and a wrong type would crash at runtime.
+- **What if not found:** the interface does not say; the implementation decided to return `null`. The alternative was throwing an exception — but "not found" is a normal event, and the caller null-checks and prints "not found", which is simpler.
+- **Why search only by ID:** the ID is unique, so exactly one result comes back. Searching by name could match several, and the return type would have to be a list — that was not instructed.
 
-## ৩. `Identifiable` (line 14–16)
+## 3. `Identifiable` (lines 14–16)
 
 ```java
 interface Identifiable {
@@ -38,12 +38,12 @@ interface Identifiable {
 }
 ```
 
-- **কে implement করে:** `Doctor` আর `Patient` (তাই Regular/Emergency-ও উত্তরাধিকারে পায়)।
-- **এটার আসল কাজ generics চালানো:** `HospitalRepository<T extends Identifiable>` — এই bound-এর কারণে repository-র ভিতরে `item.getId()` লেখা যায়, compiler জানে T যাই হোক তার `getId()` আছেই। Identifiable না থাকলে হয় repository শুধু Doctor/Patient-এর জন্য আলাদা করে লিখতে হতো (duplicate), নয়তো `Object` ধরে cast করতে হতো।
-- **Generic নয় কেন:** ID সবসময় String, type বদলানোর কিছু নেই — `<T>` যোগ করলে অপ্রয়োজনীয় জটিলতা।
-- **নতুন entity (যেমন Nurse) যোগ করলে:** শুধু `implements Identifiable` করে `getId()` লিখলেই repository, search, duplicate-check সব বিনা বদলে কাজ করবে — এটাই এই ছোট interface-টার লাভ।
+- **Who implements it:** `Doctor` and `Patient` (so Regular/Emergency get it by inheritance too).
+- **Its real job is making generics work:** `HospitalRepository<T extends Identifiable>` — because of this bound, `item.getId()` can be written inside the repository; the compiler knows that whatever T is, it has `getId()`. Without Identifiable, either the repository would have to be written separately for Doctor and Patient (duplication), or it would hold `Object` and cast.
+- **Why not generic:** the ID is always a String; there is no type to vary — adding `<T>` would be needless complexity.
+- **Adding a new entity (e.g. Nurse):** just `implements Identifiable` and write `getId()`, and the repository, search and duplicate-check all work with no changes — that is the payoff of this small interface.
 
-## ৪. তিনটা interface একসঙ্গে কীভাবে জোড়া লাগে
+## 4. How the three interfaces fit together
 
 ```mermaid
 flowchart TD
@@ -57,29 +57,28 @@ flowchart TD
     REC --> PS["PatientFileStorage"]
     DS --> H
     PS --> H
-    H --> M["Main: menu থেকে Hospital call"]
+    H --> M["Main: calls Hospital from the menu"]
 ```
 
-পড়ার নিয়ম: উপরের interface প্রতিশ্রুতি দেয়, নিচের class সেটা পূরণ করে, আর `Hospital` শুধু প্রতিশ্রুতির উপর ভরসা করে কাজ চালায় — ভিতরে file কীভাবে লেখা হচ্ছে বা list কীভাবে খোঁজা হচ্ছে তা Hospital-এর জানার দরকার নেই।
+How to read it: the interface at the top makes the promise, the class below fulfils it, and `Hospital` works trusting only the promise — Hospital does not need to know how the file is written inside or how the list is searched.
 
+## Concrete trace — an interface does not run itself, the call goes to the implementation
 
-## Concrete trace — interface নিজে চলে না, call implementation-এ যায়
+An interface has no body, so a trace means: who called through which promise, and which class's which line actually ran.
 
-Interface-এর কোনো body নেই, তাই trace মানে: কে কোন প্রতিশ্রুতি ধরে call করল, আর আসলে কোন class-এর কোন line চলল।
+### Trace 1: `Recordable<T>` — save (after adding D1 in menu 1)
+`Hospital.java:34` `saveQuietly()` → line 25 `saveAllData()` → line 193 `doctorStorage.saveRecords(doctorRepo.getAll())`. The shape of this call is the promise on line 5 of this file (`saveRecords(List<T>) throws IOException`, here T=Doctor), but what actually runs is `DoctorFileStorage.java:16` — line 17 PrintWriter, lines 18–19 each doctor's `toFileString()`, line 21 close. For patients, the same promise, and from `Hospital.java:194` what runs is `PatientFileStorage.java:16`. If writing the file throws IOException, because the promise declares `throws`, it is caught at `Hospital.java:26`, `Could not save data: ...` is printed, and the program does not crash.
 
-### Trace ১: `Recordable<T>` — save (menu 1-এ D1 add-এর পর)
-`Hospital.java:34` `saveQuietly()` → line 25 `saveAllData()` → line 193 `doctorStorage.saveRecords(doctorRepo.getAll())`। এই call-এর আকারটা এই file-এর line 5-এর প্রতিশ্রুতি (`saveRecords(List<T>) throws IOException`, এখানে T=Doctor), কিন্তু আসলে চলে `DoctorFileStorage.java:16` — line 17 PrintWriter, 18–19 প্রতি doctor-এর `toFileString()`, 21 close। Patient-এর বেলায় একই প্রতিশ্রুতি, `Hospital.java:194` থেকে চলে `PatientFileStorage.java:16`। File লিখতে গিয়ে IOException হলে প্রতিশ্রুতির `throws` থাকায় সেটা `Hospital.java:26` catch-এ ধরা পড়ে, `Could not save data: ...` print হয়, program crash করে না।
+### Trace 2: `Recordable<T>` — load (at program start)
+`Main.java:25` `hospital.loadAllData()` → `Hospital.java:198` `doctorStorage.loadRecords()` (the promise is line 7 of this file) → what actually runs is `DoctorFileStorage.java:25`, building objects with `Doctor.fromFileString(line)` at line 38 and returning the list → `Hospital.java:199` `doctorRepo.setAll(doctors)`. Then at lines 201–202 the same path for patients: `PatientFileStorage.java:25` → `Patient.fromFileString`. Because the return type is `List<T>`, Hospital knows a `List<Doctor>` comes from one and a `List<Patient>` from the other — no cast needed.
 
-### Trace ২: `Recordable<T>` — load (program শুরুতে)
-`Main.java:25` `hospital.loadAllData()` → `Hospital.java:198` `doctorStorage.loadRecords()` (প্রতিশ্রুতি এই file line 7) → আসলে `DoctorFileStorage.java:25`, line 38-এ `Doctor.fromFileString(line)` দিয়ে object বানিয়ে list return → `Hospital.java:199` `doctorRepo.setAll(doctors)`। তারপর line 201–202-এ patient-এর জন্য একই পথ `PatientFileStorage.java:25` → `Patient.fromFileString`। Return type `List<T>` বলেই Hospital জানে একটা `List<Doctor>`, আরেকটা `List<Patient>` আসবে — cast লাগে না।
+### Trace 3: `Searchable<T>` + `Identifiable` — search (menu 3, ID D1)
+`Main.java:73` → `Hospital.java:63` `doctorRepo.searchById("D1")` — the method's shape is the promise on line 11 of this file; what actually runs is `HospitalRepository.java:29`. Line 31 of the loop, `item.getId()` — this call is legal because the repository is `T extends Identifiable` (HospitalRepository line 4) and Identifiable's promise is line 15 of this file; what actually runs is `Doctor.java:22` `getId()`. In a patient search (menu 8) the same repository code runs, only `getId()` comes from `Patient.java:51`. If matched, the object returns to Main and prints; if not, `null`.
 
-### Trace ৩: `Searchable<T>` + `Identifiable` — search (menu 3, ID D1)
-`Main.java:73` → `Hospital.java:63` `doctorRepo.searchById("D1")` — method-এর আকার এই file-এর line 11-এর প্রতিশ্রুতি, আসলে চলে `HospitalRepository.java:29`। Loop-এর line 31 `item.getId()` — এই call বৈধ কারণ repository-র `T extends Identifiable` (HospitalRepository line 4) আর Identifiable-এর প্রতিশ্রুতি এই file-এর line 15; আসলে চলে `Doctor.java:22` `getId()`। Patient search-এ (menu 8) একই repository code, শুধু `getId()` চলে `Patient.java:51` থেকে। মিললে object ফিরে Main-এ print, না মিললে `null`।
+## Viva questions and answers (short)
 
-## Viva প্রশ্ন-উত্তর (সংক্ষিপ্ত)
-
-- **Interface আর abstract class-এর তফাত?** Abstract class field/constructor/তৈরি method দিতে পারে, একটাই extend করা যায়; interface শুধু আচরণের চুক্তি, এক class অনেকগুলো implement করতে পারে। Patient-এর common field লাগে বলে abstract class, storage/search-এর শুধু আচরণ মেলে বলে interface।
-- **Interface-এ নতুন method যোগ করলে?** সব implementing class-এ সেটা লিখতেই হবে, না হলে compile error — এটাই চুক্তির শক্তি, আবার বদলানোর খরচও।
-- **`Recordable`-এ `throws IOException` বাদ দিলে?** Implementing class file error throw করতে পারবে না; হয় ভিতরে catch করে চুপ থাকতে হবে (data হারালেও কেউ জানবে না), নয়তো unchecked exception — দুটোই খারাপ design।
-- **Searchable আর Recordable এক interface-এ মেশালে?** তাহলে storage class-কেও search, repository-কেও save/load লিখতে হতো — যার কাজ নয় তাকে বাধ্য করা, interface ছোট ও আলাদা রাখাই ভালো।
-- **`T` মানে কী?** Type parameter — class/interface লেখার সময় type ঠিক না করে, ব্যবহারের সময় `Recordable<Doctor>` বলে ঠিক করে দেওয়া। একই code, type-safe।
+- **Interface vs abstract class?** An abstract class can give fields, a constructor and ready-made methods, and only one can be extended; an interface is only a behaviour contract, and one class can implement many. Patient needs common fields, so abstract class; storage/search share only behaviour, so interface.
+- **Adding a new method to an interface?** Every implementing class must write it, otherwise compile error — that is the strength of the contract, and also the cost of changing it.
+- **Dropping `throws IOException` from `Recordable`?** The implementing class could not throw file errors; it would have to catch inside and stay silent (nobody would know data was lost), or use an unchecked exception — both bad design.
+- **Merging Searchable and Recordable into one interface?** Then the storage classes would also have to write search, and the repository save/load — forcing work on whoever it does not belong to. Keeping interfaces small and separate is better.
+- **What does `T` mean?** A type parameter — the type is not fixed when the class/interface is written; it is fixed at use time by saying `Recordable<Doctor>`. Same code, type-safe.

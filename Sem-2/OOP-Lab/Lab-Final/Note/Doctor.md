@@ -1,8 +1,8 @@
-# Doctor.java — function ধরে ব্যাখ্যা
+# Doctor.java — function-by-function explanation
 
-একটাই class, কোনো subclass নেই — doctor-এর category নেই, specialization শুধু একটা attribute। Getter/setter encapsulation-এর জন্য, ID-এর setter নেই যাতে identity বদলানো না যায়।
+There is only one class, with no subclass — a doctor has no category; specialization is just an attribute. The getters/setters are for encapsulation, and there is no setter for the ID so that identity cannot be changed.
 
-## ১. Class declaration ও field (line 1–4)
+## 1. Class declaration and fields (line 1–4)
 
 ```java
 public class Doctor implements Identifiable {
@@ -11,78 +11,78 @@ public class Doctor implements Identifiable {
     private String specialization;
 ```
 
-- **`implements Identifiable` কেন:** `HospitalRepository<Doctor>`-এর bound `T extends Identifiable` — এই promise ছাড়া repository Doctor নিতেই পারত না, আর ভিতরে `item.getId()` call compile হতো না।
-- **Field private কেন:** বাইরে থেকে সরাসরি বদলানো যাবে না, constructor/setter-এর validation পেরোতে হবে। Public field alternative ছিল, কিন্তু তখন ফাঁকা নামের doctor-ও তৈরি হয়ে যেত।
-- **Subclass নেই কেন:** Patient-এর মতো এখানে behaviour বদলায় না specialization অনুযায়ী — Cardiologist আর Surgeon-এর method একই। Subclass বানালে শুধু class বাড়ত, কাজ বাড়ত না। Teacher যদি বলে "specialization অনুযায়ী subclass করো" — উত্তর: behaviour এক হলে inheritance অপ্রয়োজনীয়, attribute-ই যথেষ্ট।
+- **Why `implements Identifiable`:** the bound of `HospitalRepository<Doctor>` is `T extends Identifiable` — without this promise, the repository could not accept Doctor at all, and the `item.getId()` call inside would not compile.
+- **Why the fields are private:** they cannot be changed directly from outside; the value has to pass the constructor/setter validation. Public fields were the alternative, but then a doctor with a blank name could also be created.
+- **Why there is no subclass:** unlike Patient, the behaviour here does not change with specialization — a Cardiologist and a Surgeon have the same methods. Creating subclasses would only increase the number of classes, not the work they do. If the teacher says "make subclasses by specialization" — the answer is: if the behaviour is the same, inheritance is unnecessary; an attribute is enough.
 
-## ২. Constructor `Doctor(...)` (line 6–19)
+## 2. Constructor `Doctor(...)` (line 6–19)
 
-কে call করে: `Main` menu 1-এ `new Doctor(dId, dName, spec)`, আর file load-এ `Doctor.fromFileString` (line 62)।
+Who calls it: `Main` at menu 1 with `new Doctor(dId, dName, spec)`, and on file load, `Doctor.fromFileString` (line 62).
 
-- **Line 7, 10, 13 — null/blank check:** আগে `null`, তারপর `trim().isEmpty()` — ক্রম উল্টালে NullPointerException। শুধু space দেওয়া নামও আটকায় `trim()`-এর কারণে। Check না থাকলে ফাঁকা ID-র doctor repository-তে ঢুকে duplicate-check/search ভেঙে দিত।
-- **Throw `IllegalArgumentException`:** invalid doctor object-ই তৈরি হয় না। Print করে এগিয়ে যাওয়া alternative ছিল, কিন্তু তাহলে ভাঙা data system-এ থেকে যেত। Exception `Main`-এর catch-এ গিয়ে error message দেখায়, menu ফিরে আসে।
-- **Line 16–18 — `this.x = x.trim()`:** parameter আর field-এর নাম এক, তাই `this.` দিয়ে field বোঝানো; না দিলে parameter নিজেকেই assign হয়ে field null থাকত। Trim না করলে `" D1 "` আর `"D1"` আলাদা ID মনে হতো, duplicate check ফাঁকি যেত।
-- **Validation এখানে কেন:** menu হোক বা file load, সব পথেই একই নিয়ম। Main-এ রাখলে file-এর ভাঙা line চেক ছাড়া ঢুকত।
+- **Line 7, 10, 13 — null/blank check:** `null` first, then `trim().isEmpty()` — reversing the order causes a NullPointerException. A name given as only spaces is also caught because of `trim()`. Without this check, a doctor with a blank ID would enter the repository and break the duplicate-check/search.
+- **Throwing `IllegalArgumentException`:** an invalid doctor object is simply not created. Printing and moving on was the alternative, but then the broken data would remain in the system. The exception goes to `Main`'s catch block, shows the error message, and the menu comes back.
+- **Line 16–18 — `this.x = x.trim()`:** the parameter and the field have the same name, so `this.` indicates the field; without it, the parameter would be assigned to itself and the field would stay null. Without trim, `" D1 "` and `"D1"` would look like different IDs, and the duplicate check could be bypassed.
+- **Why the validation is here:** whether it is the menu or a file load, the same rules apply on every path. If it were kept in Main, a broken line from the file would enter without any check.
 
-## ৩. `displayDoctorDetails()` (line 52–54) ও `toString()` (65–68)
+## 3. `displayDoctorDetails()` (line 52–54) and `toString()` (65–68)
 
 ```java
 return String.format("ID: %s | Dr. %s | Specialization: %s", doctorId, name, specialization);
 ```
 
-- এক লাইনে পুরো পরিচয় String আকারে return করে, নিজে print করে না — caller ঠিক করে ছাপবে কিনা। সরাসরি `System.out.println` alternative ছিল, কিন্তু তাহলে এই লেখা অন্য কোথাও (search result, ward display) reuse করা যেত না।
-- `toString()` এটাকেই return করে বলে `println(doctor)` লিখলেই details আসে। Repository-র `displayAll()` আর search-এর print এভাবেই চলে — ওদের Doctor-এর field জানার দরকার নেই।
-- `toString` override না করলে print হতো `Doctor@1a2b3c` ধরনের object address — viva-তে এটা জিজ্ঞেস করবেই।
+- It returns the full identity as a String in one line and does not print it itself — the caller decides whether to print it. Directly using `System.out.println` was the alternative, but then this text could not be reused anywhere else (search result, ward display).
+- Because `toString()` returns this, writing `println(doctor)` brings up the details. The repository's `displayAll()` and the search print work this way — they do not need to know Doctor's fields.
+- If `toString` were not overridden, what would print is an object address like `Doctor@1a2b3c` — this will definitely be asked in the viva.
 
-## ৪. `toFileString()` (line 56–58) — object থেকে file line
+## 4. `toFileString()` (line 56–58) — from object to file line
 
 ```java
 return doctorId + "|" + name + "|" + specialization;
 ```
 
-- কে call করে: `DoctorFileStorage.saveRecords()` প্রতিটা doctor-এর জন্য, line আকারে `doctors.txt`-তে লেখে। যেমন `D1|Ali|Cardiology`।
-- `|` separator কেন: নাম/specialization-এ সাধারণত থাকে না, চোখে পড়ে, split করা সহজ। Comma দিলে নামে comma থাকলেই ভাঙত — CSV-র একই সমস্যা। তবু নামে `|` থাকলে format ভাঙবে, এটা জানা সীমাবদ্ধতা।
-- এই method Doctor class-এ কেন, storage class-এ নয়: নিজের field নিজেই সবচেয়ে ভালো জানে; storage শুধু line লেখে/পড়ে। Format বদলালে শুধু এই class বদলাতে হয়।
+- Who calls it: `DoctorFileStorage.saveRecords()` for each doctor, writing it as a line into `doctors.txt`. For example, `D1|Ali|Cardiology`.
+- Why the `|` separator: it usually does not appear in a name/specialization, it stands out to the eye, and it is easy to split on. With a comma, it would break as soon as a name contained a comma — the same problem as CSV. Still, if a name contains a `|`, the format will break; that is a known limitation.
+- Why this method is in the Doctor class and not in the storage class: it knows its own fields best; storage only writes/reads lines. If the format changes, only this class has to change.
 
-## ৫. `fromFileString(String line)` (line 60–63) — file line থেকে object
+## 5. `fromFileString(String line)` (line 60–63) — from file line to object
 
 ```java
 String[] parts = line.split("\\|");
 return new Doctor(parts[0], parts[1], parts[2]);
 ```
 
-- কে call করে: `DoctorFileStorage.loadRecords()` প্রতিটা line-এ। `static` কারণ object বানানোর আগেই লাগে, class-এর নামে call হয়।
-- `split("\\|")`-এ escape জরুরি: `|` regex-এ OR, শুধু `"|"` দিলে প্রতি character-এ ভাঙত — trap।
-- সরাসরি `new Doctor(...)` — মানে file-এর data-ও constructor validation পেরিয়ে আসে। ফাঁকা field থাকলে exception, storage সেটা catch করে line skip করে। আলাদা করে এখানে check লেখা হয়নি, reuse হয়েছে।
-- Line-এ field কম থাকলে `parts[2]`-তে `ArrayIndexOutOfBoundsException` — সেটাও storage-এর catch-এ ধরা পড়ে, program crash করে না। এখানে length check যোগ করা যেত, কিন্তু ফল একই (line skip), extra code হতো।
-- Patient-এর `fromFileString`-এর সঙ্গে তফাত: এখানে prefix/branch নেই, কারণ Doctor একটাই type — কোন subclass বানাতে হবে সেই সিদ্ধান্তই লাগে না।
+- Who calls it: `DoctorFileStorage.loadRecords()` for each line. It is `static` because it is needed before the object is created, and it is called by the class name.
+- The escape in `split("\\|")` is essential: `|` means OR in regex, so with only `"|"` it would split on every character — a trap.
+- It directly does `new Doctor(...)` — meaning data from the file also passes through the constructor validation. If a field is blank, there is an exception and storage catches it and skips the line. No separate check is written here; it is reused.
+- If a line has too few fields, `parts[2]` causes an `ArrayIndexOutOfBoundsException` — that is also caught by storage's catch block, so the program does not crash. A length check could be added here, but the result would be the same (the line is skipped), so it would be extra code.
+- The difference from Patient's `fromFileString`: there is no prefix/branch here, because Doctor is a single type — there is no decision to make about which subclass to create.
 
-## ৬. পুরো call flow
+## 6. The whole call flow
 
 ```mermaid
 flowchart TD
     subgraph Main["Main"]
-        A["১. নিজের ভিতরে: new Doctor(id, name, spec) — constructor validation"]
-        B["২. Main → Hospital: addDoctor(doctor)"]
-        J["১০. Main → Hospital: search/view doctor"]
-        L["১২. menu-তে ফেরত"]
+        A["1. Inside itself: new Doctor(id, name, spec) — constructor validation"]
+        B["2. Main → Hospital: addDoctor(doctor)"]
+        J["10. Main → Hospital: search/view doctor"]
+        L["12. Back to the menu"]
     end
     subgraph Hospital["Hospital"]
-        C["৩. Hospital → Repository: add()"]
-        D["৪. Hospital → DoctorFileStorage: saveRecords()"]
-        K["১১. Hospital → Main: println(doctor), toString() → displayDoctorDetails()"]
+        C["3. Hospital → Repository: add()"]
+        D["4. Hospital → DoctorFileStorage: saveRecords()"]
+        K["11. Hospital → Main: println(doctor), toString() → displayDoctorDetails()"]
     end
     subgraph Repo["Repository of Doctor"]
-        C2["নিজের ভিতরে: getId() দিয়ে duplicate ID check"]
+        C2["Inside itself: duplicate ID check using getId()"]
     end
     subgraph Storage["DoctorFileStorage"]
-        E["৫. DoctorFileStorage → Doctor object: toFileString()"]
-        F["৬. নিজের ভিতরে: doctors.txt-তে line লেখা"]
+        E["5. DoctorFileStorage → Doctor object: toFileString()"]
+        F["6. Inside itself: write the line into doctors.txt"]
     end
-    subgraph Restart["restart-এর পর"]
-        H["৭. DoctorFileStorage → Doctor: Doctor.fromFileString(line)"]
-        I["৮. Doctor → DoctorFileStorage: নতুন Doctor object ফেরত"]
-        I2["৯. DoctorFileStorage → Hospital: list ফেরত, setAll()"]
+    subgraph Restart["After restart"]
+        H["7. DoctorFileStorage → Doctor: Doctor.fromFileString(line)"]
+        I["8. Doctor → DoctorFileStorage: return the new Doctor object"]
+        I2["9. DoctorFileStorage → Hospital: return the list, setAll()"]
     end
     A --> B --> C --> C2
     C2 --> D --> E --> F
@@ -90,25 +90,25 @@ flowchart TD
 ```
 
 
-## Concrete trace — call কোন file থেকে কোথায় যায়
+## Concrete trace — which call goes from which file to where
 
-### Trace ১: Doctor add (menu 1, D1, Rahman, Cardiology)
-1. `Main.java:63` `hospital.addDoctor(new Doctor("D1","Rahman","Cardiology"))` — আগে `new Doctor` মানে এই file-এর line 6 constructor: line 7–15 validation, 16–18 field বসে। কোনো field ফাঁকা হলে এখানেই exception, `Main.java:203` catch-এ error print, Hospital পর্যন্ত যায় না।
-2. Object `Hospital.java:32` `addDoctor` → line 33 `doctorRepo.add(doctor)` → `HospitalRepository.java:11` `add`: line 12 `searchById(item.getId())`, `getId()` এই file-এর line 22–24। Duplicate ID হলে line 13 exception → Main catch; না হলে line 15 list-এ add।
-3. ফিরে `Hospital.java:34` `saveQuietly()` → line 25 `saveAllData()` → line 193 `doctorStorage.saveRecords(doctorRepo.getAll())` → `DoctorFileStorage.java:18–19` প্রতি doctor-এর `toFileString()` = এই file-এর line 56–57, `doctors.txt`-তে লেখা হয় `D1|Rahman|Cardiology`। শেষে `Main.java:64` `Doctor added.` print।
+### Trace 1: Adding a Doctor (menu 1, D1, Rahman, Cardiology)
+1. `Main.java:63` `hospital.addDoctor(new Doctor("D1","Rahman","Cardiology"))` — first, `new Doctor` means the constructor at line 6 of this file: validation at line 7–15, fields set at 16–18. If any field is blank, the exception happens right here, the error is printed in the catch at `Main.java:203`, and it does not reach Hospital.
+2. The object goes to `addDoctor` at `Hospital.java:32` → line 33 `doctorRepo.add(doctor)` → `add` at `HospitalRepository.java:11`: line 12 `searchById(item.getId())`, where `getId()` is line 22–24 of this file. If the ID is a duplicate, there is an exception at line 13 → Main's catch; otherwise it is added to the list at line 15.
+3. Back at `Hospital.java:34` `saveQuietly()` → line 25 `saveAllData()` → line 193 `doctorStorage.saveRecords(doctorRepo.getAll())` → `DoctorFileStorage.java:18–19` calls each doctor's `toFileString()` = line 56–57 of this file, and `D1|Rahman|Cardiology` is written to `doctors.txt`. Finally, `Doctor added.` is printed at `Main.java:64`.
 
-### Trace ২: Search ও print (menu 3, ID D1)
-`Main.java:73` `hospital.searchDoctor("D1")` → `Hospital.java:62–63` → `HospitalRepository.java:29` `searchById` loop-এ প্রতিটার `getId()` (এই file line 22) মিলিয়ে D1 object return → `Main.java:73`-এর `d`-তে। Line 74 `println(d)` মানে `d.toString()` → এই file line 66–67 → line 52–53 `displayDoctorDetails()`। Print: `ID: D1 | Dr. Rahman | Specialization: Cardiology` — নামে নিজে "Dr" লিখলে "Dr. Dr Rahman" দেখাবে, কারণ "Dr." code-ই বসায়। না পেলে `null` ফিরে Main `Doctor not found.` ছাপে।
+### Trace 2: Search and print (menu 3, ID D1)
+`Main.java:73` `hospital.searchDoctor("D1")` → `Hospital.java:62–63` → `searchById` at `HospitalRepository.java:29` matches each one's `getId()` (line 22 of this file) in a loop and returns the D1 object → into `d` at `Main.java:73`. Line 74 `println(d)` means `d.toString()` → line 66–67 of this file → `displayDoctorDetails()` at line 52–53. Print: `ID: D1 | Dr. Rahman | Specialization: Cardiology` — if you write "Dr" yourself in the name, it will show "Dr. Dr Rahman", because the code itself adds "Dr.". If not found, `null` comes back and Main prints `Doctor not found.`.
 
-### Trace ৩: Update, remove আর restart-load
-- Update (menu 5, D1, Rahman, Neurology): `Main.java:90` → `Hospital.java:51` `updateDoctor` → line 52 `searchDoctor` (Trace ২-এর পথ) → পেলে line 56–57 setter দিয়ে একই object বদলায় (list-এ থাকা object-টাই, copy নয়) → line 58 `saveQuietly()` পুরো `doctors.txt` নতুন করে লেখে, পুরনো line থাকে না → `true` ফিরে `Main.java:91` `Doctor updated.`।
-- Remove (menu 4, D1): `Main.java:79` → `Hospital.java:37` আগে সব ward check (line 38–43, D1 কোনো ward-এর supervising doctor হলে exception, remove হয় না) → line 44 `doctorRepo.remove(id)` → `HospitalRepository.java:18` loop-এ `getId()` মিললে line 21 remove, `true` → Hospital line 45–46 save → Main line 80 `Doctor removed.`।
-- Load: `Main.java:25` → `Hospital.java:198` `doctorStorage.loadRecords()` → `DoctorFileStorage.java:38` প্রতি line-এ `Doctor.fromFileString(line)` → এই file line 60–62 split করে `new Doctor(parts[0],parts[1],parts[2])`, constructor validation আবার চলে → list ফিরে `Hospital.java:199` `doctorRepo.setAll(doctors)`। ভাঙা line হলে exception storage line 39–40 catch করে skip করে।
+### Trace 3: Update, remove, and restart-load
+- Update (menu 5, D1, Rahman, Neurology): `Main.java:90` → `updateDoctor` at `Hospital.java:51` → line 52 `searchDoctor` (the path of Trace 2) → if found, line 56–57 changes the same object through the setters (the object in the list itself, not a copy) → line 58 `saveQuietly()` rewrites the whole `doctors.txt` afresh, so the old line does not remain → `true` comes back and `Main.java:91` prints `Doctor updated.`.
+- Remove (menu 4, D1): `Main.java:79` → `Hospital.java:37` first checks all the wards (line 38–43; if D1 is the supervising doctor of any ward, there is an exception and the remove does not happen) → line 44 `doctorRepo.remove(id)` → `HospitalRepository.java:18` removes it at line 21 if `getId()` matches in the loop, returning `true` → Hospital saves at line 45–46 → Main prints `Doctor removed.` at line 80.
+- Load: `Main.java:25` → `Hospital.java:198` `doctorStorage.loadRecords()` → `DoctorFileStorage.java:38` calls `Doctor.fromFileString(line)` for each line → line 60–62 of this file splits it and does `new Doctor(parts[0],parts[1],parts[2])`, so the constructor validation runs again → the list comes back and `Hospital.java:199` does `doctorRepo.setAll(doctors)`. If a line is broken, the exception is caught at storage line 39–40 and the line is skipped.
 
-## Viva প্রশ্ন-উত্তর (সংক্ষিপ্ত)
+## Viva questions and answers (short)
 
-- **Doctor-এর subclass নেই কেন, Patient-এর আছে কেন?** Patient category অনুযায়ী behaviour বদলায় (priority, display, file format), Doctor-এর বদলায় না।
-- **`getId()` আর `getDoctorId()` দুটোই কেন?** `getId()` interface-এর বাধ্যবাধকতা, repository ওটাই চেনে; `getDoctorId()` পড়তে পরিষ্কার। একটা রাখলেও চলত, দুটো থাকায় দুই জায়গাতেই সুবিধা।
-- **নাম update করলে file-এ কীভাবে যায়?** `Hospital.updateDoctor` setter দিয়ে বদলে আবার save করে — পুরো file নতুন করে লেখা হয়, তাই পুরনো line থেকে যায় না।
-- **একই ID দিয়ে দুই doctor?** Constructor আটকায় না, repository-র `add()` duplicate check আটকায় — uniqueness একটা object-এর নয়, collection-এর নিয়ম, তাই ওখানেই রাখা।
-- **Specialization-এ `|` দিলে?** Save হবে, কিন্তু load-এর সময় field বেশি হয়ে parsing সরে যাবে — জানা সীমাবদ্ধতা।
+- **Why does Doctor have no subclass while Patient does?** Patient's behaviour changes by category (priority, display, file format); Doctor's does not.
+- **Why both `getId()` and `getDoctorId()`?** `getId()` is the interface obligation, and the repository recognizes that one; `getDoctorId()` is clearer to read. Keeping just one would also work, but having both is convenient in both places.
+- **When the name is updated, how does it reach the file?** `Hospital.updateDoctor` changes it through the setter and saves again — the whole file is rewritten afresh, so the old line does not remain.
+- **Two doctors with the same ID?** The constructor does not stop it; the repository's `add()` duplicate check stops it — uniqueness is a rule of the collection, not of a single object, which is why it is kept there.
+- **What if a `|` is given in the specialization?** It will save, but at load time there will be extra fields and the parsing will shift — a known limitation.

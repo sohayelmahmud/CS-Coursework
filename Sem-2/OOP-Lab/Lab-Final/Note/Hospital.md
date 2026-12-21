@@ -1,6 +1,6 @@
 # Hospital.java — controller class
 
-`Hospital` হলো পুরো system-এর মাঝখানের class। [[Main]] শুধু menu দেখিয়ে এই class-এর method call করে; আসল নিয়ম (duplicate ID, ward capacity, supervising doctor, file save) এখান থেকে অন্য class-এ ছড়িয়ে যায়। এক কথায়: **Main = মুখ, Hospital = মাথা, Repository/Ward/Storage = হাত।**
+`Hospital` is the central class of the whole system. [[Main]] only shows the menu and calls methods of this class; the real rules (duplicate ID, ward capacity, supervising doctor, file save) spread out from here to the other classes. In short: **Main = face, Hospital = brain, Repository/Ward/Storage = hands.**
 
 ```mermaid
 flowchart TD
@@ -14,115 +14,115 @@ flowchart TD
     W --> PAT["admitted Patient list"]
 ```
 
-## Field আর constructor (line 6–20)
+## Fields and constructor (line 6–20)
 
-পাঁচটা private field: দুইটা repository, ward-এর list, দুইটা file storage। Private কারণ বাইরে থেকে কেউ সরাসরি list ধরে বদলে ফেলতে পারবে না — সব change Hospital-এর method দিয়ে যাবে, যেখানে নিয়ম check হয়। Constructor-এ সবগুলো `new` করে খালি অবস্থায় তৈরি করা হয়; storage-কে file-এর নাম (`doctors.txt`, `patients.txt`) এখানেই বলে দেওয়া হয়, যাতে storage class নিজে file name hardcode না করে।
+Five private fields: two repositories, the list of wards, and two file storages. They are private so that nobody from outside can directly grab a list and change it — every change goes through a Hospital method, where the rules are checked. In the constructor, all of them are created empty with `new`; the storages are told their file names (`doctors.txt`, `patients.txt`) right here, so that the storage class does not hardcode the file name itself.
 
-- **না দিলে:** field শুধু declare করে `new` না করলে প্রথম ব্যবহারেই `NullPointerException`।
-- **Alternative:** field declare করার জায়গাতেই সমান চিহ্ন দিয়ে `new ...` লেখা যেত; constructor-এ রাখা পরিষ্কার, কারণ object তৈরির সব কাজ এক জায়গায়।
-- **Trap:** constructor data load করে না। Load আলাদা `loadAllData()` — কারণ load fail হলে Main সেটা ধরে message দেখায়; constructor-এর ভিতরে load রাখলে Hospital object-ই তৈরি হতো না।
+- **Without it:** if a field is only declared and not created with `new`, the very first use throws a `NullPointerException`.
+- **Alternative:** `new ...` could have been written with an equals sign at the place where the field is declared; keeping it in the constructor is cleaner, because all the work of creating the object is in one place.
+- **Trap:** the constructor does not load data. Loading is a separate `loadAllData()` — because if loading fails, Main catches it and shows a message; if loading were inside the constructor, the Hospital object itself would never be created.
 
 ## saveQuietly() (23–29)
 
-প্রতিটা change-এর পর `saveAllData()` call করে, কিন্তু `IOException` নিজেই catch করে message ছাপায়। নামের "Quietly" মানে: save fail হলেও program crash করবে না, শুধু জানিয়ে দেবে। Private, কারণ বাইরের কারো এটা call করার দরকার নেই — add/remove/update নিজেরাই save করে।
+After every change it calls `saveAllData()`, but it catches `IOException` itself and prints a message. The "Quietly" in the name means: even if saving fails, the program will not crash, it will only inform the user. It is private, because nobody outside needs to call it — add/remove/update save by themselves.
 
-- **না দিলে:** হয় প্রতিটা method-এ try-catch লিখতে হতো (একই code বারবার), নয়তো শুধু exit-এ save হতো — program হঠাৎ বন্ধ হলে সব নতুন data হারাত।
-- **Alternative:** প্রতিটা method `throws IOException` declare করে Main-কে সামলাতে দেওয়া। কিন্তু তখন "doctor added" message-এর আগেই error আসত, user বুঝত না add হয়েছে কিনা। এখানে add আগে, save পরে, save fail হলে আলাদা message।
-- **Trap:** save fail হলেও memory-তে data থাকে, শুধু file-এ যায় না। পরের successful save-এ পুরো list আবার লেখা হয় বলে হারানো data ফিরে আসে।
+- **Without it:** either try-catch would have to be written in every method (the same code again and again), or saving would happen only on exit — if the program closed suddenly, all new data would be lost.
+- **Alternative:** every method could declare `throws IOException` and let Main handle it. But then the error would come even before the "doctor added" message, and the user would not understand whether the add had happened or not. Here the add happens first, the save afterwards, and if the save fails there is a separate message.
+- **Trap:** even if saving fails, the data stays in memory, it just does not go to the file. On the next successful save the whole list is written again, so the lost data comes back.
 
-## Doctor operation
+## Doctor operations
 
 ### addDoctor (32–35)
-`doctorRepo.add(doctor)` → repository duplicate ID check করে list-এ রাখে → `saveQuietly()` file-এ লেখে। Hospital নিজে duplicate check করে না, repository-র কাজ repository-কেই দেয়।
-- **Trap:** duplicate ID হলে repository exception ছোড়ে, save পর্যন্ত পৌঁছায়ই না — file আগের অবস্থাতেই থাকে, ঠিক যেমনটা চাই।
+`doctorRepo.add(doctor)` → the repository checks for a duplicate ID and puts it in the list → `saveQuietly()` writes it to the file. Hospital does not check for duplicates itself; it leaves the repository's work to the repository.
+- **Trap:** if the ID is a duplicate, the repository throws an exception and it never even reaches the save — the file stays in its previous state, exactly as wanted.
 
 ### removeDoctor (37–49)
-আগে সব ward ঘুরে দেখে এই doctor কোনো ward-এর supervising কিনা; হলে `IllegalStateException` — কারণ নিয়ম হলো প্রতিটা ward-এর ঠিক একজন supervising doctor থাকতেই হবে, doctor মুছে ফেললে ward doctor-ছাড়া হয়ে যেত। তারপর repository থেকে remove; সত্যিই remove হলে তবেই save। Return `true/false` দিয়ে Main বোঝে "removed" নাকি "not found" ছাপাবে।
-- **Alternative:** doctor remove করে ward-গুলোও মুছে ফেলা, বা অন্য doctor auto-assign করা — দুটোই user-কে না জানিয়ে data বদলে ফেলে, তাই reject করাই নিরাপদ।
-- **Trap:** `IllegalStateException` বনাম `IllegalArgumentException` — argument ঠিক আছে, কিন্তু system-এর বর্তমান অবস্থায় কাজটা করা যাচ্ছে না, তাই State। Viva-তে এই পার্থক্য জিজ্ঞেস করতে পারে।
+First it goes through all the wards to see whether this doctor is the supervising doctor of any ward; if so, `IllegalStateException` — because the rule is that every ward must have exactly one supervising doctor, and removing the doctor would leave the ward without a doctor. Then it removes from the repository; only if it is actually removed does it save. The `true/false` return tells Main whether to print "removed" or "not found".
+- **Alternative:** removing the doctor and also deleting the wards, or auto-assigning another doctor — both change data without telling the user, so rejecting is safer.
+- **Trap:** `IllegalStateException` versus `IllegalArgumentException` — the argument is correct, but in the current state of the system the work cannot be done, so it is State. This difference may be asked in the viva.
 
 ### updateDoctor (51–60)
-আগে `searchDoctor(id)`; না পেলে `false` return। পেলে setter দিয়ে name/specialization বদলায় — validation setter-এর ভিতরেই আছে, তাই খালি নাম দিলে exception। শেষে save, `true`।
-- **ID update হয় না** — ID হলো identity; বদলালে ward-এর supervising reference আর file record-এর মিল ভেঙে যেত। Teacher ID বদলাতে বললে: remove করে নতুন ID দিয়ে add, অথবা সব reference খুঁজে বদলাতে হবে — এই design-এ ইচ্ছা করেই রাখা হয়নি।
-- **Trap:** search করে পাওয়া object-টাই আসল object (reference), copy নয়। তাই setter বদলালেই list-এর ভিতরের doctor বদলে যায়, আলাদা করে list-এ আবার রাখতে হয় না।
+First `searchDoctor(id)`; if not found, return `false`. If found, it changes name/specialization through the setters — validation is inside the setters themselves, so giving an empty name throws an exception. At the end, save and return `true`.
+- **The ID is not updated** — the ID is the identity; changing it would break the match between the ward's supervising reference and the file record. If the teacher asks to change the ID: remove and add again with the new ID, or find and change every reference — this was deliberately not kept in this design.
+- **Trap:** the object found by searching is the actual object (a reference), not a copy. So changing it through a setter changes the doctor inside the list; it does not need to be put back into the list separately.
 
 ### searchDoctor / displayAllDoctors (62–68)
-শুধু repository-কে delegate করে। ছোট মনে হলেও দরকার: Main যেন repository-কে সরাসরি না চেনে। পরে storage বদলালে Main-এ হাত দিতে হবে না।
+They only delegate to the repository. Small as they seem, they are needed: so that Main does not know the repository directly. If the storage changes later, Main will not need to be touched.
 
-## Patient operation
+## Patient operations
 
-Doctor-এর মতোই pattern, দুটো পার্থক্য:
+The same pattern as Doctor, with two differences:
 
 ### removePatient (76–85)
-Repository থেকে remove হওয়ার পর **সব ward থেকে discharge** করে দেওয়া হয়। না করলে ward-এর list-এ এমন patient থেকে যেত যে hospital-এই নেই — "ghost admission"। Doctor-এর ক্ষেত্রে উল্টোটা (remove আটকানো), কারণ ward-এর doctor বাধ্যতামূলক, কিন্তু patient বাধ্যতামূলক নয়। এই অসামঞ্জস্যের কারণ viva-তে বলতে পারতে হবে।
+After removal from the repository, the patient is **discharged from all wards**. Otherwise a patient who is not even in the hospital would remain in a ward's list — a "ghost admission". For Doctor it is the opposite (removal is blocked), because a ward's doctor is mandatory, but a patient is not mandatory. The reason for this asymmetry must be explainable in the viva.
 
 ### updatePatient (87–97)
-Name/age/illness বদলায়। **Category আর emergency level বদলায় না** — Regular থেকে Emergency করতে হলে object-এর class-ই বদলাতে হতো, Java-তে object-এর class বদলানো যায় না; remove করে নতুন করে add করতে হবে। Teacher জিজ্ঞেস করলে এটাই উত্তর।
+It changes name/age/illness. **Category and emergency level do not change** — to turn Regular into Emergency, the object's class itself would have to change, and in Java an object's class cannot be changed; it must be removed and added again as new. If the teacher asks, this is the answer.
 
-`addPatient`-এ parameter type `Patient`, কিন্তু আসে `RegularPatient`/`EmergencyPatient` object — polymorphism-এর শুরু এখানেই।
+In `addPatient` the parameter type is `Patient`, but a `RegularPatient`/`EmergencyPatient` object arrives — polymorphism starts right here.
 
-## Ward operation
+## Ward operations
 
 ### createWard (108–117)
-তিন ধাপ: একই নম্বরের ward আছে কিনা check → doctor ID দিয়ে doctor খোঁজা, না পেলে exception → `new Ward(wardNumber, doc)` list-এ যোগ। খেয়াল করো: Ward-কে doctor-এর **ID নয়, আসল Doctor object** দেওয়া হয়। তাই পরে doctor-এর নাম update হলে ward-এর display-তেও নতুন নাম দেখায় — একটাই object, দুই জায়গা থেকে reference।
-- **Alternative:** ward-এ শুধু doctorId রেখে প্রতিবার search করা — তখন প্রতিটা display-তে search লাগত, আর doctor remove হলে ward ভাঙা reference ধরে থাকত।
-- **Trap:** ward file-এ save হয় না। Restart-এ ward আবার তৈরি করতে হয়। Requirement ছিল doctor/patient persist করা; ward persist করতে বললে ward number + doctorId + admitted patient ID-গুলো file-এ রেখে load-এর সময় doctor/patient load হওয়ার **পরে** reconstruct করতে হবে।
+Three steps: check whether a ward with the same number exists → find the doctor by doctor ID, and if not found throw an exception → add `new Ward(wardNumber, doc)` to the list. Note: Ward is given **not the doctor's ID, but the actual Doctor object**. So if the doctor's name is updated later, the ward's display also shows the new name — one object, referenced from two places.
+- **Alternative:** keeping only the doctorId in the ward and searching every time — then every display would need a search, and if the doctor were removed the ward would hold a broken reference.
+- **Trap:** wards are not saved to a file. On restart, wards have to be created again. The requirement was to persist doctors/patients; if asked to persist wards, the ward number + doctorId + admitted patient IDs would have to be kept in a file and reconstructed at load time **after** doctors/patients have been loaded.
 
 ### findWard (119–126)
-List ঘুরে নম্বর মিললে ward return, না মিললে `null`। `createWard`, `admitPatientToWard`, `dischargePatientFromWard` আর Main-এর option 15 — চার জায়গায় ব্যবহৃত, তাই আলাদা method।
+It goes through the list and returns the ward if the number matches, otherwise `null`. It is used in four places — `createWard`, `admitPatientToWard`, `dischargePatientFromWard`, and Main's option 15 — so it is a separate method.
 
 ### admitPatientToWard (128–144)
-Check-এর ক্রমটাই আসল: ward আছে? → patient আছে? → patient অন্য কোনো ward-এ already admitted? → তারপর `w.admitPatient(p)`, যেখানে capacity 10 আর same-ward duplicate check হয়। অর্থাৎ **cross-ward নিয়ম Hospital-এ, নিজের ward-এর নিয়ম Ward-এ** — যার নিয়ম, তার কাছেই check।
-- **না দিলে double-admission check:** একই patient দুই ward-এ থাকতে পারত, occupancy হিসাব ভুল হতো।
-- **Trap:** capacity check Hospital-এ না করে Ward-এ কেন? কারণ capacity ward-এর নিজের property; অন্য জায়গা থেকে admit করলেও নিয়মটা Ward নিজেই রক্ষা করবে।
+The order of the checks is the main thing: does the ward exist? → does the patient exist? → is the patient already admitted to another ward? → then `w.admitPatient(p)`, where the capacity of 10 and the same-ward duplicate check happen. That is, **the cross-ward rule is in Hospital, a ward's own rule is in Ward** — the check lives with whoever owns the rule.
+- **Without the double-admission check:** the same patient could be in two wards, and the occupancy calculation would be wrong.
+- **Trap:** why is the capacity check in Ward and not in Hospital? Because capacity is the ward's own property; even if admission happens from somewhere else, Ward itself will protect the rule.
 
 ### dischargePatientFromWard / displayAllWards (146–162)
-Discharge: ward খুঁজে Ward-কেই কাজটা দেয়, `true/false` ফেরত। Display: খালি হলে message, নাহলে প্রতিটা ward print — print মানেই `Ward.toString()` call, যেখানে occupancy/10 দেখায়।
+Discharge: it finds the ward, gives the work to Ward itself, and returns `true/false`. Display: if empty, a message; otherwise it prints every ward — printing means calling `Ward.toString()`, where occupancy/10 is shown.
 
-## Report: searchPatientsByIllness (165–176), displayEmergencyPatients (178–189)
+## Reports: searchPatientsByIllness (165–176), displayEmergencyPatients (178–189)
 
-দুটোতেই `found` flag pattern: loop-এর আগে `false`, match পেলে print করে `true`, শেষে `false` থাকলে "not found" message। Flag না থাকলে বোঝা যেত না খোঁজা শেষে কিছু পাওয়া গেছে কিনা।
-- Illness match `equalsIgnoreCase` + `trim()` — "fever", "Fever", " Fever " সব মিলবে। কিন্তু আংশিক match হবে না: "fev" লিখলে পাওয়া যাবে না। Teacher partial search চাইলে `contains` ব্যবহার করতে হবে — সেটা change scenario হিসেবে বলা যায়।
-- Emergency filter-এ `instanceof EmergencyPatient` — এখানে `instanceof` শুধু **বাছাই** করার জন্য, display-এর জন্য নয়। Display polymorphic-ই থাকে। Viva trap: "instanceof ব্যবহার মানেই polymorphism ভাঙলে?" — উত্তর: না, category অনুযায়ী filter করতে type জানতেই হয়; আচরণের পার্থক্য (priority/display) এখনো overridden method দিয়েই হয়।
+Both use the `found` flag pattern: `false` before the loop, on a match it prints and sets `true`, and at the end if it is still `false`, a "not found" message. Without the flag, there would be no way to know whether anything was found after searching.
+- Illness matching uses `equalsIgnoreCase` + `trim()` — "fever", "Fever", and " Fever " all match. But a partial match will not work: writing "fev" will not find it. If the teacher wants partial search, `contains` would have to be used — that can be mentioned as a change scenario.
+- The emergency filter uses `instanceof EmergencyPatient` — here `instanceof` is only for **selecting**, not for display. Display stays polymorphic. Viva trap: "Does using instanceof mean you broke polymorphism?" — answer: no, to filter by category the type has to be known; the difference in behaviour (priority/display) still happens through overridden methods.
 
-## File operation: saveAllData (192–195), loadAllData (197–203)
+## File operations: saveAllData (192–195), loadAllData (197–203)
 
-Save: দুই storage-কে repository-র list দিয়ে দেয়; প্রতিটা storage নিজের file পুরো rewrite করে। Load: দুই storage থেকে list এনে `setAll` দিয়ে repository-তে বসায়। দুটোই `throws IOException` — error সামলানোর দায়িত্ব caller-এর (Main startup-এ, saveQuietly মাঝখানে)।
-- **ক্রম গুরুত্বপূর্ণ:** load-এ doctor আগে, patient পরে — যদিও এখন ward load হয় না বলে ক্রমে কিছু যায় আসে না; ward persist যোগ করলে ward সবার শেষে load করতে হবে, কারণ ward doctor/patient object reference ধরে।
-- **Trap:** load-এর সময় duplicate ID check হয় না (`setAll` সরাসরি list বসায়)। File হাতে edit করে duplicate ID ঢোকালে দুটোই ঢুকে যাবে, search প্রথমটাকে পাবে। এটা জানা সীমাবদ্ধতা — file program-এর নিজের লেখা বলেই ধরে নেওয়া হয়েছে।
+Save: it gives the repository lists to the two storages; each storage rewrites its own file completely. Load: it brings the lists from the two storages and puts them into the repositories with `setAll`. Both declare `throws IOException` — handling the error is the caller's responsibility (Main at startup, saveQuietly in between).
+- **Order matters:** at load time doctors come first, patients later — although right now wards are not loaded, so the order makes no difference; if ward persistence is added, wards must be loaded last of all, because a ward holds references to doctor/patient objects.
+- **Trap:** at load time there is no duplicate ID check (`setAll` puts the list in directly). If the file is edited by hand to insert a duplicate ID, both will go in, and search will find the first one. This is a known limitation — it is assumed that the file was written by the program itself.
 
 
-## প্রতিটা function-এর call chain আলাদা করে
+## Call chain of each function, separately
 
-Group করে বলা function-গুলোসহ সবকটার chain — কোন line থেকে কোথায় call, return/print/save কী:
+The chain of all of them, including the functions described in groups — from which line it calls where, and what the return/print/save is:
 
 | Function | Call chain |
 |---|---|
-| `addDoctor` 32 | Main:63 → Hospital:33 `doctorRepo.add` (Repository:11, duplicate হলে exception, save হয় না) → 34 `saveQuietly` → 25 `saveAllData` → 193/194 দুই storage save → Main:64 "Doctor added." |
-| `removeDoctor` 37 | Main:79 → 38–42 ward loop: `Ward:57` supervising doctor-এর `Doctor:26` ID মিললে IllegalState exception → Main:204 "Error: ..."। না মিললে 44 `doctorRepo.remove` (Repository:18) → true হলে 46 save → 48 return → Main:80 message |
-| `updateDoctor` 51 | Main:90 → 52 `searchDoctor` → 63 `doctorRepo.searchById` (Repository:29) → null হলে 54 false → Main:91 "not found"। পেলে 56–57 `Doctor:34/45` setter (খালি হলে exception) → 58 save → 59 true |
-| `searchDoctor` 62 | Main:73 → 63 `doctorRepo.searchById` (Repository:29, `Doctor:22` getId মিলিয়ে) → object/null return → Main:74 print (object হলে `Doctor:66` toString) বা "not found" |
-| `displayAllDoctors` 66 | Main:68 → 67 `doctorRepo.displayAll` (Repository:38) → খালি হলে "No records found.", নাহলে প্রতিটা print-এ `Doctor:66` toString। Return নেই |
-| `addPatient` 71 | Main:105/108 (Regular/Emergency object তৈরি) → 72 `patientRepo.add` (Repository:11, `Patient:51` getId duplicate check) → 73 saveQuietly → storage-এ subclass অনুযায়ী REGULAR/EMERGENCY line → Main:113 "Patient added." |
-| `removePatient` 76 | Main:128 → 77 `patientRepo.remove` (Repository:18) → false হলে 84 return, save নেই → Main:129 "not found"। true হলে 79–81 সব ward-এ `Ward:33` dischargePatient → 82 save → Main:129 "Patient removed." |
-| `updatePatient` 87 | Main:140 → 88 `searchPatient` → 100 `patientRepo.searchById` → null হলে 90 false। পেলে 92–94 `Patient:63/74/85` setter (age ≤0 বা খালি হলে exception; মাঝপথে exception হলে আগের setter-এর change থেকে যায়, save হয় না) → 95 save → 96 true |
-| `searchPatient` 99 | Main:122 → 100 `patientRepo.searchById` (Repository:29) → object/null → Main:123 print (`Patient:93` toString → subclass display) বা "not found" |
-| `displayAllPatients` 103 | Main:117 → 104 `patientRepo.displayAll` (Repository:38) → প্রতিটা print-এ subclass-এর display (Regular:114 / Emergency:154) |
-| `createWard` 108 | Main:148 → 109 `findWard` (119) duplicate হলে exception → 112 `searchDoctor` → 63 repository search, null হলে 114 exception → 116 `new Ward` (`Ward:11` validation) list-এ add → Main:149 "Ward created."। **Save হয় না** — ward file-এ নেই |
-| `findWard` 119 | 120–124 wards loop, `Ward:53` নম্বর মিললে সেই Ward object, নাহলে 125 null। Caller: createWard:109, admit:129, discharge:147, Main case 15:174 |
-| `admitPatientToWard` 128 | Main:160 → 129 findWard, null হলে exception → 133 searchPatient, null হলে exception → 137–142 সব ward-এ `Ward:44` findPatientById, কোথাও থাকলে IllegalState → 143 `Ward:23` admitPatient (capacity/duplicate check, তারপর add) → Main:161 "Patient admitted."। Save হয় না |
-| `dischargePatientFromWard` 146 | Main:168 → 147 findWard, null হলে exception (Main:204 error) → 151 `Ward:33` dischargePatient → true/false return → Main:169 message। Save হয় না |
-| `displayAllWards` 154 | Main:153 → 155 খালি হলে "No wards created." → নাহলে 160 প্রতিটা print-এ `Ward:77` toString (doctor-এর নাম `Doctor:30` getName, occupancy/10) |
-| `searchPatientsByIllness` 165 | Main:188 → 167 `patientRepo.getAll()` (Repository:52) loop → 168 `Patient:81` getIllness equalsIgnoreCase+trim মিললে 169 print (subclass display) → একটাও না মিললে 174 "No patients found..." |
-| `displayEmergencyPatients` 178 | Main:192 → 180 getAll loop → 181 `instanceof EmergencyPatient` হলে 182 print (Emergency display:154, levelসহ) → কেউ না থাকলে 187 message |
-| `saveAllData` 192 | Caller দুইজন: saveQuietly:25 আর Main case 18:196। 193 `doctorStorage.saveRecords(doctorRepo.getAll())` → DoctorFileStorage:16; 194 একইভাবে PatientFileStorage:16। IOException উপরে যায় — saveQuietly ধরলে message, case 18-এ Main:203 catch |
+| `addDoctor` 32 | Main:63 → Hospital:33 `doctorRepo.add` (Repository:11, exception if duplicate, no save) → 34 `saveQuietly` → 25 `saveAllData` → 193/194 both storages save → Main:64 "Doctor added." |
+| `removeDoctor` 37 | Main:79 → 38–42 ward loop: if the `Doctor:26` ID of the `Ward:57` supervising doctor matches, IllegalState exception → Main:204 "Error: ...". If it does not match, 44 `doctorRepo.remove` (Repository:18) → if true, 46 save → 48 return → Main:80 message |
+| `updateDoctor` 51 | Main:90 → 52 `searchDoctor` → 63 `doctorRepo.searchById` (Repository:29) → if null, 54 false → Main:91 "not found". If found, 56–57 `Doctor:34/45` setters (exception if empty) → 58 save → 59 true |
+| `searchDoctor` 62 | Main:73 → 63 `doctorRepo.searchById` (Repository:29, matching `Doctor:22` getId) → object/null return → Main:74 print (if object, `Doctor:66` toString) or "not found" |
+| `displayAllDoctors` 66 | Main:68 → 67 `doctorRepo.displayAll` (Repository:38) → if empty, "No records found.", otherwise `Doctor:66` toString on every print. No return |
+| `addPatient` 71 | Main:105/108 (Regular/Emergency object created) → 72 `patientRepo.add` (Repository:11, `Patient:51` getId duplicate check) → 73 saveQuietly → REGULAR/EMERGENCY line in storage according to subclass → Main:113 "Patient added." |
+| `removePatient` 76 | Main:128 → 77 `patientRepo.remove` (Repository:18) → if false, 84 return, no save → Main:129 "not found". If true, 79–81 `Ward:33` dischargePatient in all wards → 82 save → Main:129 "Patient removed." |
+| `updatePatient` 87 | Main:140 → 88 `searchPatient` → 100 `patientRepo.searchById` → if null, 90 false. If found, 92–94 `Patient:63/74/85` setters (exception if age ≤0 or empty; if an exception happens midway, the earlier setter's change remains, no save) → 95 save → 96 true |
+| `searchPatient` 99 | Main:122 → 100 `patientRepo.searchById` (Repository:29) → object/null → Main:123 print (`Patient:93` toString → subclass display) or "not found" |
+| `displayAllPatients` 103 | Main:117 → 104 `patientRepo.displayAll` (Repository:38) → subclass display on every print (Regular:114 / Emergency:154) |
+| `createWard` 108 | Main:148 → 109 `findWard` (119), exception if duplicate → 112 `searchDoctor` → 63 repository search, if null 114 exception → 116 `new Ward` (`Ward:11` validation) added to list → Main:149 "Ward created.". **No save** — wards are not in a file |
+| `findWard` 119 | 120–124 wards loop, if the `Ward:53` number matches, that Ward object, otherwise 125 null. Callers: createWard:109, admit:129, discharge:147, Main case 15:174 |
+| `admitPatientToWard` 128 | Main:160 → 129 findWard, exception if null → 133 searchPatient, exception if null → 137–142 `Ward:44` findPatientById in all wards, IllegalState if present anywhere → 143 `Ward:23` admitPatient (capacity/duplicate check, then add) → Main:161 "Patient admitted.". No save |
+| `dischargePatientFromWard` 146 | Main:168 → 147 findWard, exception if null (Main:204 error) → 151 `Ward:33` dischargePatient → true/false return → Main:169 message. No save |
+| `displayAllWards` 154 | Main:153 → 155 if empty, "No wards created." → otherwise 160 `Ward:77` toString on every print (doctor's name `Doctor:30` getName, occupancy/10) |
+| `searchPatientsByIllness` 165 | Main:188 → 167 `patientRepo.getAll()` (Repository:52) loop → 168 `Patient:81` getIllness equalsIgnoreCase+trim, if it matches 169 print (subclass display) → if none matches, 174 "No patients found..." |
+| `displayEmergencyPatients` 178 | Main:192 → 180 getAll loop → 181 if `instanceof EmergencyPatient`, 182 print (Emergency display:154, with level) → if there is nobody, 187 message |
+| `saveAllData` 192 | Two callers: saveQuietly:25 and Main case 18:196. 193 `doctorStorage.saveRecords(doctorRepo.getAll())` → DoctorFileStorage:16; 194 likewise PatientFileStorage:16. IOException goes upward — if saveQuietly catches it, a message; in case 18, Main:203 catch |
 | `loadAllData` 197 | Main:25 → 198 DoctorFileStorage:25 loadRecords → 199 `doctorRepo.setAll` (Repository:56) → 201 PatientFileStorage:25 → 202 `patientRepo.setAll` → Main:26 "Data loaded successfully." |
 
-**Concrete trace — ধরো D1 Ward 101-এর supervising, menu 4-এ D1 remove চাইলে:** Main:79 call → Hospital:38 loop-এ Ward 101 → 39 `getSupervisingDoctor().getDoctorId()` = "D1" মিলে যায় → 40 IllegalStateException, repository পর্যন্ত পৌঁছায়ই না, file-ও বদলায় না → Main:203 catch → "Error: Doctor supervises Ward 101..." → আবার menu। অর্থাৎ doctor-ও থাকে, ward-ও থাকে।
+**Concrete trace — suppose D1 is the supervising doctor of Ward 101, and in menu 4 you want to remove D1:** Main:79 call → Hospital:38 loop reaches Ward 101 → 39 `getSupervisingDoctor().getDoctorId()` = "D1" matches → 40 IllegalStateException, it never even reaches the repository, and the file does not change either → Main:203 catch → "Error: Doctor supervises Ward 101..." → back to the menu. That is, the doctor stays, and the ward stays too.
 
-## Viva প্রশ্ন (সংক্ষিপ্ত)
+## Viva questions (short)
 
-- **Hospital class কেন, সব Main-এ রাখলে হতো না?** হতো, কিন্তু তখন menu আর logic মিশে যেত; GUI যোগ করলে পুরোটা আবার লিখতে হতো। এখন GUI শুধু এই method-গুলোই call করবে।
-- **Repository আলাদা কেন, Hospital-এই list রাখলে?** Doctor/patient দুই জায়গায় একই add/remove/search code লাগত; generic repository একবার লিখে দুইবার ব্যবহার।
-- **Save প্রতিবার কেন, exit-এ একবার নয়?** হঠাৎ বন্ধ হলে data হারানো আটকাতে। খরচ: প্রতিবার পুরো file rewrite — এই scale-এ সমস্যা নয়, হাজার হাজার record হলে append/update আলাদা ভাবতে হতো।
-- **নতুন entity (Nurse) যোগ করতে হলে?** Nurse class + `HospitalRepository<Nurse>` + storage + এখানে operation method + Main-এ option। Repository/storage pattern একই থাকবে।
+- **Why a Hospital class — would keeping everything in Main not work?** It would, but then menu and logic would get mixed together; adding a GUI would mean rewriting the whole thing. Now a GUI will only call these methods.
+- **Why a separate Repository — why not keep the lists in Hospital itself?** The same add/remove/search code would be needed in two places for doctor/patient; a generic repository is written once and used twice.
+- **Why save every time, not once on exit?** To prevent data loss if the program closes suddenly. The cost: the whole file is rewritten every time — at this scale it is not a problem; with thousands of records, append/update would need separate thought.
+- **What if a new entity (Nurse) has to be added?** A Nurse class + `HospitalRepository<Nurse>` + storage + operation methods here + an option in Main. The repository/storage pattern will stay the same.

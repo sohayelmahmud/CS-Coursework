@@ -1,8 +1,8 @@
-# Patient.java — function ধরে ব্যাখ্যা
+# Patient.java — function-by-function explanation
 
-এই ফাইলে তিনটা class: abstract `Patient` (line 1), `RegularPatient` (98), `EmergencyPatient` (124)। Getter/setter আছে শুধু encapsulation-এর জন্য, ID-এর setter নেই যাতে identity বদলানো না যায় — এটুকুই মনে রাখলেই হবে।
+This file has three classes: abstract `Patient` (line 1), `RegularPatient` (98), and `EmergencyPatient` (124). The getters/setters exist only for encapsulation, and there is no setter for the ID so that identity cannot be changed — that is all you need to remember about them.
 
-## ১. Class declaration ও field (line 1–5)
+## 1. Class declaration and fields (line 1–5)
 
 ```java
 public abstract class Patient implements Identifiable {
@@ -12,22 +12,22 @@ public abstract class Patient implements Identifiable {
     private String illness;
 ```
 
-- **`abstract` কেন:** patient সবসময় Regular অথবা Emergency — শুধু "Patient" বলে কোনো বাস্তব patient হয় না। তাই `new Patient(...)` compile-ই হবে না, subclass বানাতেই হবে। Abstract না দিলে কেউ category ছাড়া patient বানিয়ে ফেলতে পারত, আর তখন priority/file format ঠিক করা যেত না।
-- **`implements Identifiable` কেন:** এই promise-এর কারণেই `HospitalRepository<Patient>`-এর ভিতরে `item.getId()` call করা যায় — compiler জানে Patient-এর `getId()` আছে। এটা না থাকলে generic repository Patient নিতেই পারত না (`T extends Identifiable` bound fail করত)।
-- **Field `private` কেন:** বাইরে থেকে সরাসরি `patient.age = -5` করা যাবে না; constructor/setter-এর validation পেরিয়ে আসতে হবে। Alternative ছিল `public` field — সহজ, কিন্তু encapsulation ভাঙে এবং invalid data ঢোকার রাস্তা খুলে যায়, viva-তে এটাই trap।
-- **Alternative design:** Regular/Emergency-র জন্য আলাদা আলাদা class, common superclass ছাড়া। তাহলে ID/name/age/illness আর validation দুই জায়গায় duplicate হতো, আর এক list-এ দুই ধরনের patient রাখা যেত না।
+- **Why `abstract`:** a patient is always either Regular or Emergency — there is no real patient who is just a "Patient". So `new Patient(...)` will not even compile; you have to create a subclass. Without `abstract`, someone could create a patient with no category, and then the priority/file format could not be decided.
+- **Why `implements Identifiable`:** because of this promise, `item.getId()` can be called inside `HospitalRepository<Patient>` — the compiler knows that Patient has a `getId()`. Without it, the generic repository could not accept Patient at all (the `T extends Identifiable` bound would fail).
+- **Why the fields are `private`:** from outside, you cannot directly do `patient.age = -5`; the value has to pass through the constructor/setter validation. The alternative was `public` fields — simpler, but it breaks encapsulation and opens the door to invalid data, which is exactly the trap in the viva.
+- **Alternative design:** separate classes for Regular/Emergency with no common superclass. Then the ID/name/age/illness and the validation would be duplicated in two places, and the two kinds of patient could not be kept in one list.
 
-## ২. Constructor `Patient(...)` (line 7–24)
+## 2. Constructor `Patient(...)` (line 7–24)
 
-কে call করে: সরাসরি কেউ না — `RegularPatient`/`EmergencyPatient`-এর constructor `super(...)` দিয়ে এটা চালায় (line 100, 128)।
+Who calls it: nobody directly — the `RegularPatient`/`EmergencyPatient` constructors run it through `super(...)` (line 100, 128).
 
-- **Line 8, 11, 17 — null/blank check:** `patientId == null || patientId.trim().isEmpty()`। ক্রমটা গুরুত্বপূর্ণ: আগে `null` check, তারপর `trim()` — উল্টো করলে null-এর উপর `trim()` call হয়ে `NullPointerException` আসত। শুধু `isEmpty()` দিলে `"   "` (শুধু space) পাস করে যেত, তাই `trim()` করে দেখা। এই check না থাকলে ফাঁকা ID-র patient তৈরি হয়ে repository-তে duplicate-check আর search দুটোই অর্থহীন হয়ে যেত।
-- **Line 9, 12, 18 — `throw new IllegalArgumentException(...)`:** invalid data দিয়ে object-ই তৈরি হতে দেওয়া হয় না। Alternative ছিল print করা — কিন্তু print করে এগিয়ে গেলে ভাঙা object system-এ ঢুকে যেত। Exception উপরে উঠে `Main`-এর catch-এ ধরা পড়ে, menu আবার আসে।
-- **Line 14–16 — age check:** `age <= 0` হলে throw। উপরের bound (যেমন 150) দেওয়া হয়নি — instructed না, extra হতো।
-- **Line 20–23 — assignment-এ `trim()`:** user `" P1 "` লিখলেও সংরক্ষণ হয় `"P1"`। না করলে পরে search-এ `"P1"` দিয়ে খুঁজলে মিলত না, duplicate check-ও ফাঁকি দেওয়া যেত। `this.patientId` লেখা কারণ parameter আর field-এর নাম একই; `this.` না দিলে parameter নিজেকেই assign হতো, field null থেকে যেত — classic trap।
-- **Validation constructor-এ কেন, Main-এ নয়:** তাহলে যেখান থেকেই patient তৈরি হোক (menu, file load, ভবিষ্যতে GUI), নিয়ম একই থাকে। Main-এ রাখলে file থেকে আসা ভাঙা data চেক ছাড়াই ঢুকত।
+- **Line 8, 11, 17 — null/blank check:** `patientId == null || patientId.trim().isEmpty()`. The order matters: the `null` check first, then `trim()` — reversed, `trim()` would be called on null and you would get a `NullPointerException`. With only `isEmpty()`, `"   "` (only spaces) would pass, which is why `trim()` is checked. Without this check, a patient with a blank ID would be created and both the duplicate-check and search in the repository would become meaningless.
+- **Line 9, 12, 18 — `throw new IllegalArgumentException(...)`:** the object is simply not allowed to be created with invalid data. The alternative was printing a message — but printing and moving on would let a broken object into the system. The exception rises up and is caught in `Main`'s catch block, and the menu comes back.
+- **Line 14–16 — age check:** if `age <= 0`, throw. No upper bound (such as 150) was given — it was not instructed, so it would be extra.
+- **Line 20–23 — `trim()` in the assignment:** even if the user types `" P1 "`, what is stored is `"P1"`. Without this, searching later with `"P1"` would not match, and the duplicate check could be bypassed. `this.patientId` is written because the parameter and the field have the same name; without `this.`, the parameter would be assigned to itself and the field would stay null — a classic trap.
+- **Why the validation is in the constructor, not in Main:** then wherever a patient is created from (menu, file load, a GUI in the future), the rules stay the same. If it were kept in Main, broken data coming from the file would enter without any check.
 
-## ৩. Abstract method তিনটা (line 27–31)
+## 3. The three abstract methods (line 27–31)
 
 ```java
 public abstract String getCategory();
@@ -35,33 +35,33 @@ public abstract int calculateTreatmentPriority();
 public abstract String toFileString();
 ```
 
-- Body নেই, শুধু ঘোষণা — প্রতিটা subclass-কে নিজের version লিখতেই হবে, না লিখলে compile error। এটাই guarantee যে নতুন category যোগ করলেও কেউ priority/file format দিতে ভুলবে না।
-- এগুলো abstract না করে Patient-এ সাধারণ method দিলে subclass override করতে ভুলে গেলেও compile হতো, চুপচাপ ভুল behaviour চলত।
-- Alternative: interface দিয়ে এই তিনটা বাধ্যতামূলক করা। কাজ হতো, কিন্তু Patient ইতিমধ্যে superclass হিসেবে আছে, তাই abstract method-ই সহজ পথ।
+- They have no body, only a declaration — every subclass must write its own version, otherwise it is a compile error. This is the guarantee that even when a new category is added, nobody will forget to provide the priority/file format.
+- If these were ordinary methods in Patient instead of abstract, it would still compile even if a subclass forgot to override them, and the wrong behaviour would silently run.
+- Alternative: making these three mandatory through an interface. That would work, but Patient already exists as the superclass, so abstract methods are the simpler path.
 
-## ৪. `fromFileString(String line)` (line 33–42) — file থেকে object ফেরত আনা
+## 4. `fromFileString(String line)` (line 33–42) — bringing an object back from the file
 
-কে call করে: `PatientFileStorage.loadRecords()` প্রতিটা line-এর জন্য `Patient.fromFileString(line)`।
+Who calls it: `PatientFileStorage.loadRecords()` calls `Patient.fromFileString(line)` for each line.
 
-- **`static` কেন:** object বানানোর আগেই এই method লাগে, তাই কোনো existing patient ছাড়াই class-এর নামে call করা যায়। Static না হলে আগে একটা patient বানিয়ে তারপর আরেকটা বানাতে হতো — অসম্ভব/অর্থহীন।
-- **Return type `Patient`, কিন্তু ভিতরে subclass:** line 36-এ `new RegularPatient(...)`, line 38-এ `new EmergencyPatient(...)` return হয়। Caller শুধু `Patient` হিসেবে পায় — এটাই polymorphism-এর ব্যবহারিক রূপ।
-- **Line 34 — `line.split("\\|")`:** `|` regex-এ special character (OR), তাই escape করতে `\\|` লাগে। শুধু `"|"` দিলে প্রতিটা character-এ ভাঙত — viva trap। ফলাফল: `REGULAR|P1|Sara|25|Fever` → parts = [REGULAR, P1, Sara, 25, Fever]।
-- **Line 35/37 — prefix check `parts[0].equals("REGULAR")`:** file-এ প্রথম field-টাই বলে দেয় কোন subclass বানাতে হবে। এই prefix না থাকলে restart-এর পর বোঝা যেত না patient-টা Regular না Emergency, emergency level-ও হারিয়ে যেত।
-- **`Integer.parseInt(parts[3])`:** file থেকে সব String আসে, age/level int লাগে বলে convert। Line-এ age-এর জায়গায় লেখা থাকলে `NumberFormatException` — সেটা storage class catch করে line-টা skip করে, পুরো program crash করে না।
-- **Line 41 — শেষে throw:** prefix মিলল না মানে line-টা নষ্ট/অজানা; `null` return করার বদলে throw করা হয় যাতে loader "Skipping invalid line" ছাপতে পারে। Null return করলে list-এ null ঢুকে পরে অন্য জায়গায় NullPointerException দিত।
-- **Alternative:** Java serialization (binary)। তাহলে এই parsing লাগত না, কিন্তু file পড়া/debug করা যেত না, আর class বদলালে পুরনো file ভেঙে যেত। Text + prefix সহজ ও explainable।
+- **Why `static`:** this method is needed before the object is created, so it can be called by the class name without any existing patient. If it were not static, you would first have to create one patient and then create another one from it — impossible/meaningless.
+- **Return type `Patient`, but a subclass inside:** line 36 returns `new RegularPatient(...)` and line 38 returns `new EmergencyPatient(...)`. The caller receives it only as a `Patient` — this is polymorphism in practical form.
+- **Line 34 — `line.split("\\|")`:** `|` is a special character in regex (OR), so it has to be escaped as `\\|`. With only `"|"`, it would split on every character — a viva trap. Result: `REGULAR|P1|Sara|25|Fever` → parts = [REGULAR, P1, Sara, 25, Fever].
+- **Line 35/37 — prefix check `parts[0].equals("REGULAR")`:** the first field in the file tells you which subclass to create. Without this prefix, after a restart there would be no way to tell whether the patient was Regular or Emergency, and the emergency level would be lost too.
+- **`Integer.parseInt(parts[3])`:** everything from the file comes as a String, and age/level are needed as int, so they are converted. If text appears where the age should be in a line, a `NumberFormatException` occurs — the storage class catches that and skips the line, so the whole program does not crash.
+- **Line 41 — throw at the end:** if the prefix does not match, the line is corrupted/unknown; instead of returning `null`, it throws so that the loader can print "Skipping invalid line". Returning null would put a null into the list and cause a NullPointerException somewhere else later.
+- **Alternative:** Java serialization (binary). Then this parsing would not be needed, but the file could not be read/debugged, and changing the class would break old files. Text + prefix is simple and explainable.
 
 ```mermaid
 flowchart TD
     subgraph Storage["PatientFileStorage"]
-        A["১. নিজের ভিতরে: file থেকে একটা line পড়া"]
-        I["৬. নিজের ভিতরে: exception catch করে line skip"]
-        H["৫. Patient হিসেবে list-এ যোগ"]
+        A["1. Inside itself: read one line from the file"]
+        I["6. Inside itself: catch the exception and skip the line"]
+        H["5. Add to the list as a Patient"]
     end
     subgraph Patient["Patient"]
-        B["২. PatientFileStorage → Patient: fromFileString(line)"]
-        C["৩. নিজের ভিতরে: split করে parts array"]
-        D{"৪. parts[0] কী?"}
+        B["2. PatientFileStorage → Patient: fromFileString(line)"]
+        C["3. Inside itself: split into the parts array"]
+        D{"4. What is parts[0]?"}
         E["new RegularPatient(id, name, age, illness)"]
         F["new EmergencyPatient(..., level)"]
         G["throw IllegalArgumentException"]
@@ -71,61 +71,61 @@ flowchart TD
     C --> D
     D -->|"REGULAR"| E --> H
     D -->|"EMERGENCY"| F --> H
-    D -->|"অন্য কিছু"| G --> I
+    D -->|"anything else"| G --> I
 ```
 
-## ৫. `displayPatientDetails()` (line 44–47) — dynamic dispatch-এর কেন্দ্র
+## 5. `displayPatientDetails()` (line 44–47) — the centre of dynamic dispatch
 
 ```java
 return String.format("ID: %s | Name: %s | Age: %d | Illness: %s | Category: %s | Priority: %d",
         patientId, name, age, illness, getCategory(), calculateTreatmentPriority());
 ```
 
-- `String.format`-এ `%s` String, `%d` int-এর জায়গা; পরের argument গুলো ক্রমে বসে। Concatenation (`+`) দিয়েও হতো, format-এ এক লাইনে পুরো কাঠামো দেখা যায়।
-- **আসল পয়েন্ট:** এখানে `getCategory()` আর `calculateTreatmentPriority()` call হচ্ছে superclass-এর ভিতর থেকে, কিন্তু চলবে subclass-এর version — কারণ object-টা আসলে Regular/Emergency। এটাই dynamic dispatch: method কোনটা চলবে তা compile time-এ নয়, runtime-এ object-এর আসল type দেখে ঠিক হয়।
-- এই method না থাকলে প্রতিটা জায়গায় (view, search, ward list) আলাদা করে Regular/Emergency চেক করে print করতে হতো — type-specific conditional ছড়িয়ে পড়ত।
-- `toString()` (93–95) শুধু এটাকেই return করে, তাই `System.out.println(patient)` লিখলেই details ছাপে। Repository-র `displayAll()` এভাবেই কাজ করে, patient চেনার দরকার পড়ে না।
+- In `String.format`, `%s` is the placeholder for a String and `%d` for an int; the following arguments are placed in order. Concatenation (`+`) would also work, but with format the whole structure is visible in one line.
+- **The real point:** here `getCategory()` and `calculateTreatmentPriority()` are being called from inside the superclass, but the subclass version will run — because the object is actually Regular/Emergency. This is dynamic dispatch: which method runs is decided not at compile time, but at runtime by looking at the object's actual type.
+- Without this method, at every place (view, search, ward list) you would have to check Regular/Emergency separately and print accordingly — type-specific conditionals would spread everywhere.
+- `toString()` (93–95) simply returns this, so writing `System.out.println(patient)` prints the details. The repository's `displayAll()` works this way; it does not need to know the patient type.
 
-## ৬. RegularPatient (line 98–122)
+## 6. RegularPatient (line 98–122)
 
-- **Constructor (99–101):** শুধু `super(...)` — common validation/assignment parent-ই করে, duplicate নেই। `super` প্রথম line-এ থাকতেই হবে, Java-র নিয়ম।
-- **`getCategory()` → "Regular" (104–106), `calculateTreatmentPriority()` → 1 (109–111):** standard priority। `@Override` annotation ভুল signature লিখলে compile error ধরিয়ে দেয়; না দিলেও চলত, কিন্তু trap থেকে বাঁচায়।
-- **`displayPatientDetails()` (114–116):** `super.displayPatientDetails()` দিয়ে parent-এর লেখাটা নিয়ে শেষে `" | Status: Standard Queue"` যোগ। পুরোটা আবার না লিখে reuse — parent-এর format বদলালে এখানেও বদলে যাবে।
-- **`toFileString()` (119–121):** `REGULAR|id|name|age|illness` — এই prefix-টাই `fromFileString` পড়ে চেনে। Getter ব্যবহার করা হয়েছে কারণ field গুলো parent-এর private, subclass সরাসরি ছুঁতে পারে না — encapsulation-এর প্রমাণ।
+- **Constructor (99–101):** only `super(...)` — the parent does the common validation/assignment, so there is no duplication. `super` must be on the first line; that is Java's rule.
+- **`getCategory()` → "Regular" (104–106), `calculateTreatmentPriority()` → 1 (109–111):** the standard priority. The `@Override` annotation catches a wrong signature as a compile error; it would work without it, but it protects against that trap.
+- **`displayPatientDetails()` (114–116):** takes the parent's text with `super.displayPatientDetails()` and appends `" | Status: Standard Queue"` at the end. Reuse instead of rewriting the whole thing — if the parent's format changes, it changes here too.
+- **`toFileString()` (119–121):** `REGULAR|id|name|age|illness` — this is the prefix that `fromFileString` reads to recognize it. Getters are used because the fields are the parent's private fields, and the subclass cannot touch them directly — proof of encapsulation.
 
-## ৭. EmergencyPatient (line 124–163)
+## 7. EmergencyPatient (line 124–163)
 
-- **নিজের field `emergencyLevel` (125):** শুধু এই category-র বাড়তি তথ্য, তাই parent-এ নয় এখানে। Parent-এ রাখলে Regular patient-এরও অপ্রয়োজনীয় level থাকত।
-- **Constructor (127–130):** আগে `super(...)`, তারপর `setEmergencyLevel(emergencyLevel)` — setter-এর ভিতরের 1–5 validation-টাই reuse, দুই জায়গায় একই check লেখা হয়নি।
-- **`calculateTreatmentPriority()` → `1 + emergencyLevel` (149–151):** ফল 2–6, সবসময় Regular-এর 1-এর উপরে। শুধু level return করলেও হতো, কিন্তু level 1 হলে Regular-এর সমান হয়ে যেত — এই `1 +` সেই ফাঁক বন্ধ করে।
-- **Display (154–156) ও file string (159–162):** Regular-এর মতোই, বাড়তি level সহ। File line: `EMERGENCY|id|name|age|illness|level` — ছয়টা field, Regular-এর পাঁচটার চেয়ে একটা বেশি, তাই parsing-এ `parts[5]` লাগে।
+- **Its own field `emergencyLevel` (125):** extra information for only this category, so it is here, not in the parent. If it were kept in the parent, a Regular patient would also have an unnecessary level.
+- **Constructor (127–130):** first `super(...)`, then `setEmergencyLevel(emergencyLevel)` — the 1–5 validation inside the setter is reused, so the same check is not written in two places.
+- **`calculateTreatmentPriority()` → `1 + emergencyLevel` (149–151):** the result is 2–6, always above Regular's 1. Returning just the level would also work, but at level 1 it would become equal to Regular — this `1 +` closes that gap.
+- **Display (154–156) and file string (159–162):** the same as Regular, with the extra level. File line: `EMERGENCY|id|name|age|illness|level` — six fields, one more than Regular's five, which is why parsing needs `parts[5]`.
 
-## ৮. পুরো call flow এক নজরে
+## 8. The whole call flow at a glance
 
 ```mermaid
 flowchart TD
     subgraph Main["Main"]
-        A["১. নিজের ভিতরে (menu 6): type অনুযায়ী new Regular/EmergencyPatient"]
-        B["২. Main → Hospital: addPatient(patient) — Patient reference"]
-        H["৮. Main → Hospital: view patients"]
-        K["১১. menu-তে ফেরত"]
+        A["1. Inside itself (menu 6): new Regular/EmergencyPatient depending on the type"]
+        B["2. Main → Hospital: addPatient(patient) — Patient reference"]
+        H["8. Main → Hospital: view patients"]
+        K["11. Back to the menu"]
     end
     subgraph Hospital["Hospital"]
-        C["৩. Hospital → Repository: add()"]
-        D["৪. Hospital → PatientFileStorage: saveRecords()"]
-        I["৯. Hospital → Repository: displayAll()"]
+        C["3. Hospital → Repository: add()"]
+        D["4. Hospital → PatientFileStorage: saveRecords()"]
+        I["9. Hospital → Repository: displayAll()"]
     end
     subgraph Repo["Repository of Patient"]
-        C2["নিজের ভিতরে: getId() দিয়ে duplicate ID check"]
-        J["১০. Repository → Main: println(patient) → toString() → subclass-এর displayPatientDetails()"]
+        C2["Inside itself: duplicate ID check using getId()"]
+        J["10. Repository → Main: println(patient) → toString() → the subclass's displayPatientDetails()"]
     end
     subgraph Storage["PatientFileStorage"]
-        D2["নিজের ভিতরে: প্রতিটার toFileString() — polymorphic, subclass অনুযায়ী line"]
+        D2["Inside itself: each one's toFileString() — polymorphic, the line depends on the subclass"]
     end
-    subgraph Restart["restart-এর পর"]
-        F["৫. PatientFileStorage নিজের ভিতরে: line পড়ে Patient.fromFileString()"]
-        G["৬. PatientFileStorage → Hospital: List of Patient ফেরত (ভিতরে subclass object)"]
-        G2["৭. Hospital → Repository: setAll(list)"]
+    subgraph Restart["After restart"]
+        F["5. PatientFileStorage inside itself: read the line and call Patient.fromFileString()"]
+        G["6. PatientFileStorage → Hospital: return List of Patient (subclass objects inside)"]
+        G2["7. Hospital → Repository: setAll(list)"]
     end
     A -->|"self-call"| A
     A --> B --> C --> C2 --> D --> D2
@@ -137,7 +137,7 @@ flowchart TD
 
 ## Patient lifecycle — state diagram
 
-কেন stateDiagram-v2: patient object কোন অবস্থা থেকে কোন অবস্থায় যায় (তৈরি → repository → ward → discharge/remove, file-এ save/load) সেটা state হিসেবে সবচেয়ে পরিষ্কার বোঝা যায়।
+Why stateDiagram-v2: which state a patient object moves from and to (created → repository → ward → discharge/remove, save/load in the file) is clearest to understand as states.
 
 ```mermaid
 stateDiagram-v2
@@ -146,39 +146,39 @@ stateDiagram-v2
     Created --> Rejected : duplicate ID / invalid age-level, exception
     Rejected --> [*]
     InRepository --> InWard : menu 13 admitPatientToWard
-    InWard --> InRepository : menu 14 discharge (object thake, shudhu ward list theke sore)
+    InWard --> InRepository : menu 14 discharge (the object stays, it only leaves the ward list)
     InRepository --> Updated : menu 10 updatePatient, setter + save
     Updated --> InRepository
-    InRepository --> Removed : menu 9 removePatient (sob ward thekeo discharge)
+    InRepository --> Removed : menu 9 removePatient (discharged from all wards too)
     InWard --> Removed : menu 9 removePatient
     Removed --> [*]
     InRepository --> SavedInFile : saveQuietly, patients.txt rewrite
     SavedInFile --> InRepository : restart, loadAllData + fromFileString
     note right of InWard
-        Ward memory-tei thake, file-e save hoy na.
-        Restart-e patient fire ashe, ward admission ashe na.
+        The ward stays in memory only; it is not saved to a file.
+        On restart the patient comes back, the ward admission does not.
     end note
 ```
 
-## Concrete trace — call কোন file থেকে কোথায় যায়
+## Concrete trace — which call goes from which file to where
 
-### Trace ১: Emergency patient add (menu 6, type 2, P2, Sadia, 30, Chest Pain, level 4)
-1. `Main.java:108` `new EmergencyPatient("P2","Sadia",30,"Chest Pain",4)` — object তৈরির আগেই argument হিসেবে এই call, তারপর `hospital.addPatient(...)`।
-2. ঢোকে `Patient.java:127` EmergencyPatient constructor → line 128 `super(...)` দিয়ে আগে `Patient.java:7` superclass constructor: line 8–19 validation, 20–23 field বসে। তারপর ফিরে line 129 `setEmergencyLevel(4)` → line 136–141, 1–5 check পাস, level বসে। Level 6 দিলে এখানেই exception, object তৈরি হয় না, `Main.java:203` catch-এ `Error: ...` print, addPatient পর্যন্ত পৌঁছায়ই না।
-3. তৈরি object `Main.java:108` থেকে `Hospital.java:71` `addPatient` → line 72 `patientRepo.add(patient)` → `HospitalRepository.java:11` `add`: line 12 `searchById(item.getId())`, এখানে `getId()` মানে এই file-এর line 51–53 (Identifiable-এর প্রতিশ্রুতি)। Duplicate না হলে line 15 list-এ add।
-4. ফিরে `Hospital.java:73` `saveQuietly()` → line 23–25 `saveAllData()` → line 194 `patientStorage.saveRecords(patientRepo.getAll())` → `PatientFileStorage.java:18–19` প্রতিটা patient-এর `toFileString()`; P2-এর ক্ষেত্রে polymorphic হয়ে এই file-এর line 159–161 Emergency version চলে, `patients.txt`-তে লেখা হয় `EMERGENCY|P2|Sadia|30|Chest Pain|4`। শেষে `Main.java:113` `Patient added.` print।
+### Trace 1: Adding an Emergency patient (menu 6, type 2, P2, Sadia, 30, Chest Pain, level 4)
+1. `Main.java:108` `new EmergencyPatient("P2","Sadia",30,"Chest Pain",4)` — this call happens as an argument before the object is created, then `hospital.addPatient(...)`.
+2. It enters the EmergencyPatient constructor at `Patient.java:127` → line 128 `super(...)` first runs the superclass constructor at `Patient.java:7`: validation at line 8–19, fields set at 20–23. Then it returns to line 129 `setEmergencyLevel(4)` → line 136–141, the 1–5 check passes and the level is set. If level 6 is given, the exception happens right here, the object is not created, `Error: ...` is printed in the catch at `Main.java:203`, and it never even reaches addPatient.
+3. The created object goes from `Main.java:108` to `addPatient` at `Hospital.java:71` → line 72 `patientRepo.add(patient)` → `add` at `HospitalRepository.java:11`: line 12 `searchById(item.getId())`, where `getId()` means line 51–53 of this file (the Identifiable promise). If it is not a duplicate, it is added to the list at line 15.
+4. Back at `Hospital.java:73` `saveQuietly()` → line 23–25 `saveAllData()` → line 194 `patientStorage.saveRecords(patientRepo.getAll())` → `PatientFileStorage.java:18–19` calls each patient's `toFileString()`; for P2 it polymorphically runs the Emergency version at line 159–161 of this file, and `EMERGENCY|P2|Sadia|30|Chest Pain|4` is written to `patients.txt`. Finally, `Patient added.` is printed at `Main.java:113`.
 
-### Trace ২: Search ও print (menu 8, ID P2)
-`Main.java:122` `hospital.searchPatient("P2")` → `Hospital.java:99–100` → `HospitalRepository.java:29` `searchById` loop-এ প্রতিটার `getId()` (এই file line 51) মিলিয়ে P2 object return → `Hospital.java:100` হয়ে `Main.java:122`-এর `p`-তে। Line 123 `println(p)` মানে `p.toString()` → এই file line 93–94 → `displayPatientDetails()`, কিন্তু object Emergency বলে line 154-এর override চলে → line 155 `super.displayPatientDetails()` দিয়ে line 44–46, যেখানে `getCategory()` line 144 থেকে `Emergency`, `calculateTreatmentPriority()` line 149–150 থেকে `1+4=5`। Print: `ID: P2 | Name: Sadia | Age: 30 | Illness: Chest Pain | Category: Emergency | Priority: 5 | Emergency Level: 4/5`। না পেলে repository `null` ফেরত দেয়, Main line 123 `Patient not found.` ছাপে।
+### Trace 2: Search and print (menu 8, ID P2)
+`Main.java:122` `hospital.searchPatient("P2")` → `Hospital.java:99–100` → `searchById` at `HospitalRepository.java:29` matches each one's `getId()` (line 51 of this file) in a loop and returns the P2 object → through `Hospital.java:100` into `p` at `Main.java:122`. Line 123 `println(p)` means `p.toString()` → line 93–94 of this file → `displayPatientDetails()`, but since the object is Emergency, the override at line 154 runs → line 155 `super.displayPatientDetails()` goes to line 44–46, where `getCategory()` from line 144 gives `Emergency` and `calculateTreatmentPriority()` from line 149–150 gives `1+4=5`. Print: `ID: P2 | Name: Sadia | Age: 30 | Illness: Chest Pain | Category: Emergency | Priority: 5 | Emergency Level: 4/5`. If not found, the repository returns `null` and Main prints `Patient not found.` at line 123.
 
-### Trace ৩: Restart-এ load
-`Main.java:25` `hospital.loadAllData()` → `Hospital.java:201` `patientStorage.loadRecords()` → `PatientFileStorage.java:38` প্রতি line-এ `Patient.fromFileString(line)` → এই file line 33–34 split, prefix `EMERGENCY` দেখে line 38–39 `new EmergencyPatient(...)` (Trace ১-এর constructor পথ আবার) → object ফিরে storage-এর list-এ → `Hospital.java:202` `patientRepo.setAll(patients)`। Prefix অজানা হলে line 41 exception, storage line 39–40 catch করে `Skipping invalid line...` ছেপে বাকিগুলো load চালিয়ে যায়।
+### Trace 3: Loading on restart
+`Main.java:25` `hospital.loadAllData()` → `Hospital.java:201` `patientStorage.loadRecords()` → `PatientFileStorage.java:38` calls `Patient.fromFileString(line)` for each line → line 33–34 of this file splits it, sees the `EMERGENCY` prefix, and at line 38–39 does `new EmergencyPatient(...)` (the constructor path of Trace 1 again) → the object returns into the storage's list → `Hospital.java:202` `patientRepo.setAll(patients)`. If the prefix is unknown, there is an exception at line 41, storage catches it at line 39–40, prints `Skipping invalid line...`, and continues loading the rest.
 
-## Viva প্রশ্ন-উত্তর (সংক্ষিপ্ত)
+## Viva questions and answers (short)
 
-- **Patient abstract কেন, interface নয় কেন?** Common field + constructor + তৈরি method (display) share করতে হয় — interface field/constructor দিতে পারে না, abstract class পারে।
-- **`Patient p = new EmergencyPatient(...); p.calculateTreatmentPriority();` কত?** Level অনুযায়ী 2–6; reference Patient হলেও object Emergency বলে ওর method-ই চলবে।
-- **নতুন category ICU যোগ করলে?** নতুন subclass, তিন abstract method + display override, `fromFileString`-এ একটা branch, menu-তে একটা choice। Repository/ward/search/display বদলাতে হবে না।
-- **`equals` বদলে double-equals দিলে?** String-এর ক্ষেত্রে double-equals reference তুলনা করে, file থেকে আসা নতুন String মিলবে না — prefix check সবসময় fail করত।
-- **Emergency level 0 বা 6 দিলে?** Constructor-এই exception, object তৈরি হবে না, Main catch করে error দেখাবে।
-- **Illness-এ `|` থাকলে?** File format ভেঙে যাবে, parsing-এ field সরে যাবে — এই সীমাবদ্ধতা জানা আছে, instructed scope-এ ঠিক আছে; সমাধান হতো অন্য separator/escaping, extra complexity।
+- **Why is Patient abstract and not an interface?** Common fields + a constructor + a ready-made method (display) have to be shared — an interface cannot provide fields/a constructor, an abstract class can.
+- **`Patient p = new EmergencyPatient(...); p.calculateTreatmentPriority();` — how much?** 2–6 depending on the level; even though the reference is Patient, the object is Emergency, so its method will run.
+- **What if a new ICU category is added?** A new subclass, the three abstract methods + a display override, one branch in `fromFileString`, and one choice in the menu. The repository/ward/search/display will not need to change.
+- **What if double-equals is used instead of `equals`?** For Strings, double-equals compares references, so a new String coming from the file will not match — the prefix check would always fail.
+- **What if emergency level 0 or 6 is given?** An exception in the constructor itself, the object will not be created, and Main will catch it and show the error.
+- **What if the illness contains a `|`?** The file format will break and the fields will shift during parsing — this limitation is known and is fine within the instructed scope; the solution would be a different separator/escaping, which is extra complexity.

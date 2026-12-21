@@ -1,24 +1,24 @@
-# OOP Lab Final — Viva নোট
+# OOP Lab Final — Viva Notes
 
-Hospital Management System, CSC241 Lab। GUI এই বছর skipped; [[Main]]-এর console menu সেই logic-ই call করে যা GUI call করত। Team: Sohayel Mahmud SP26-BCS-114, Tauhidur Rahman Shishir SP26-BCS-119।
+Hospital Management System, CSC241 Lab. The GUI was skipped this year; the console menu in [[Main]] calls the same logic a GUI would call. Team: Sohayel Mahmud SP26-BCS-114, Tauhidur Rahman Shishir SP26-BCS-119.
 
-প্রতিটা ফাইলের নোট লাইন বাই লাইন: লাইনটা কেন, না দিলে কী হইতো, alternative কী, viva trap/change scenario।
+Each file's note goes function by function: why a line is there, what would happen without it, what the alternative could be, and viva traps/change scenarios.
 
 - [[Patient]] — abstract superclass, RegularPatient, EmergencyPatient
 - [[Doctor]]
-- [[Recordable]] — Recordable, Searchable, Identifiable interface
+- [[Recordable]] — Recordable, Searchable, Identifiable interfaces
 - [[Ward]]
 - [[HospitalRepository]] — generics
 - [[DoctorFileStorage]] / [[PatientFileStorage]] — file I/O
-- [[Hospital]] — controller, সব operation
+- [[Hospital]] — controller, all operations
 - [[Main]] — menu, input, switch
-- [[program-flow]] — ১৮টা option-এর পুরো flow
+- [[program-flow]] — the full flow of all 18 options
 
-এক লাইনে design: Main (menu) → Hospital (logic) → HospitalRepository<T> (memory-তে storage) + file storage class (disk-এ storage)।
+The design in one line: Main (menu) → Hospital (logic) → HospitalRepository<T> (storage in memory) + file storage classes (storage on disk).
 
-## Class diagram — সব class/interface-এর সম্পর্ক এক ছবিতে
+## Class diagram — all class/interface relationships in one picture
 
-কেন classDiagram: inheritance, interface implementation, composition/association — এই সম্পর্কগুলোই viva-তে জিজ্ঞেস করে, classDiagram-এ সেটা এক নজরে দেখা যায়।
+Why classDiagram: inheritance, interface implementation, composition/association — these are exactly the relationships asked in the viva, and a classDiagram shows them at a glance.
 
 ```mermaid
 classDiagram
@@ -97,14 +97,14 @@ classDiagram
     Ward --> Doctor : supervisingDoctor (association)
     Ward o-- Patient : admittedPatients (aggregation)
     HospitalRepository o-- Identifiable : T extends Identifiable
-    Main --> Hospital : menu call kore
+    Main --> Hospital : calls from menu
 ```
 
-খেয়াল কর: `*--` composition মানে Hospital তৈরি হলেই repository/storage তৈরি হয়, Hospital ছাড়া ওগুলোর আলাদা জীবন নেই। `o--` aggregation মানে Ward/Patient আলাদাভাবেও বাঁচে — patient discharge হলেও patient object মুছে যায় না, শুধু ward-এর list থেকে সরে। Doctor-এর সঙ্গে Ward-এর সম্পর্ক association (`-->`), কারণ একই doctor একাধিক ward supervise করতে পারে, ward মুছলেও doctor থাকে।
+Note: `*--` composition means the repositories/storage are created when Hospital is created; they have no life separate from Hospital. `o--` aggregation means Ward/Patient also live on their own — when a patient is discharged the patient object is not deleted, it only leaves the ward's list. Ward's relationship with Doctor is association (`-->`), because the same doctor can supervise several wards, and deleting a ward does not delete the doctor.
 
 ## Viva topic map
 
-কেন mindmap: কোন concept কোন file-এ, viva-র আগে এক নজরে revision-এর জন্য।
+Why mindmap: which concept lives in which file, for one-glance revision before the viva.
 
 ```mermaid
 mindmap
@@ -123,9 +123,9 @@ mindmap
       T extends Identifiable
       duplicate check
     Encapsulation
-      private field
-      validation constructor setter
-      ID setter nei
+      private fields
+      validation in constructor and setters
+      no ID setter
     Composition Association
       Hospital repository storage
       Ward supervising Doctor
@@ -133,22 +133,22 @@ mindmap
     File IO
       doctors.txt patients.txt
       toFileString fromFileString
-      saveQuietly prottek change e
-      invalid line skip
-    Controller UI alada
+      saveQuietly on every change
+      invalid line skipped
+    Controller and UI separate
       Main menu switch
       Hospital logic
-      GUI ashle shudhu Main bodlay
-    Trap
+      GUI would change only Main
+    Traps
       equalsIgnoreCase ID
       readInt nextInt newline trap
-      supervising doctor remove block
-      ward persist hoy na
+      supervising doctor remove blocked
+      ward is not persisted
 ```
 
-## Data সম্পর্ক — erDiagram
+## Data relationships — erDiagram
 
-কোন data কার সাথে যুক্ত, সেটা table-এর মতো দেখতে erDiagram ভালো।
+An erDiagram is good for seeing which data connects to which, like tables.
 
 ```mermaid
 erDiagram
@@ -173,4 +173,4 @@ erDiagram
     }
 ```
 
-খেয়াল: ward file-এ save হয় না, তাই এই সম্পর্ক শুধু memory-তে থাকে; doctor/patient file-এ থাকে।
+Note: wards are not saved to a file, so this relationship exists only in memory; doctors/patients live in files.
