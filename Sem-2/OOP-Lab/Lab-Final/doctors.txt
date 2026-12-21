@@ -1,0 +1,10 @@
+D1|Rahman|Cardiology
+D2|Karim|Neurology
+D3|Hasan|Orthopedics
+D4|Ahmed|Pediatrics
+D5|Islam|Dermatology
+D6|Chowdhury|Radiology
+D7|Khan|Oncology
+D8|Ali|Gynecology
+D9|Hossain|Psychiatry
+D10|Mahmud|General Medicine

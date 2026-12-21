@@ -1,0 +1,10 @@
+REGULAR|P1|Karim|40|Fever
+EMERGENCY|P2|Sadia|30|Chest Pain|4
+REGULAR|P3|Rahim|25|Cold
+REGULAR|P4|Fatima|35|Diabetes
+EMERGENCY|P5|Arif|50|Accident Injury|5
+REGULAR|P6|Nusrat|28|Asthma
+REGULAR|P7|Tanvir|45|Back Pain
+EMERGENCY|P8|Mim|22|High Fever|3
+REGULAR|P9|Shakil|60|Hypertension
+REGULAR|P10|Rina|33|Migraine
