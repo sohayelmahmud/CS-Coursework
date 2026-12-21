@@ -8,3 +8,13 @@ REGULAR|P7|Tanvir|45|Back Pain
 EMERGENCY|P8|Mim|22|High Fever|3
 REGULAR|P9|Shakil|60|Hypertension
 REGULAR|P10|Rina|33|Migraine
+EMERGENCY|P11|Jamal|55|Heart Attack|5
+EMERGENCY|P12|Priya|27|Severe Bleeding|4
+EMERGENCY|P13|Rafi|19|Fracture|2
+EMERGENCY|P14|Laila|48|Stroke|5
+EMERGENCY|P15|Omar|36|Burn Injury|3
+EMERGENCY|P16|Tania|31|Breathing Difficulty|4
+EMERGENCY|P17|Imran|42|Poisoning|5
+EMERGENCY|P18|Sharmin|24|Seizure|3
+EMERGENCY|P19|Kabir|67|Chest Pain|4
+EMERGENCY|P20|Anika|29|Allergic Reaction|1
